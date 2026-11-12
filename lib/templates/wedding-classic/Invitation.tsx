@@ -1,0 +1,141 @@
+import type { CSSProperties } from "react";
+import type { InvitationEvent, InvitationGuest } from "@/lib/templates/types";
+import type { WeddingConfig } from "@/lib/templates/wedding-classic/schema";
+import { capitalize, formatEventDate } from "@/lib/format";
+import { paletteToCssVars } from "@/lib/templates/wedding-classic/palette";
+import { SectionHeading } from "@/components/invitation/SectionHeading";
+import { EnvelopeIntro } from "@/components/invitation/envelope-intro";
+import { Hero } from "@/components/invitation/sections/Hero";
+import { Countdown } from "@/components/invitation/sections/Countdown";
+import { Story } from "@/components/invitation/sections/Story";
+import { Gallery } from "@/components/invitation/sections/Gallery";
+import { Itinerary } from "@/components/invitation/sections/Itinerary";
+import { DressCode } from "@/components/invitation/sections/DressCode";
+import { GiftTables } from "@/components/invitation/sections/GiftTables";
+import { Location } from "@/components/invitation/sections/Location";
+import { Rsvp } from "@/components/invitation/sections/Rsvp";
+import { LiveRsvp } from "@/components/invitation/sections/live-rsvp";
+import { Footer } from "@/components/invitation/sections/Footer";
+import type { LiveRsvpState } from "@/lib/guests/rsvp-state";
+
+type WeddingInvitationProps = {
+  event: InvitationEvent;
+  guest: InvitationGuest;
+  config: WeddingConfig;
+  token: string;
+  demo?: boolean;
+  preview?: boolean;
+  rsvpAction?: (state: LiveRsvpState, formData: FormData) => Promise<LiveRsvpState>;
+  deadlinePassed?: boolean;
+};
+
+export function WeddingInvitation({
+  event,
+  guest,
+  config,
+  token,
+  demo = false,
+  preview = false,
+  rsvpAction,
+  deadlinePassed = false,
+}: WeddingInvitationProps) {
+  const { sections } = config;
+  const date = formatEventDate(event.eventDate, event.timezone);
+  const dateLabel = `${capitalize(date.weekday)} ${date.day} de ${date.month} de ${date.year}`;
+  const names = config.couple.secondName
+    ? `${config.couple.firstName} & ${config.couple.secondName}`
+    : config.couple.firstName;
+  const sealText =
+    config.intro.sealText?.trim() ||
+    config.couple.monogram ||
+    (config.couple.secondName
+      ? `${config.couple.firstName.charAt(0)} & ${config.couple.secondName.charAt(0)}`
+      : config.couple.firstName.charAt(0));
+
+  const content = (
+    <>
+      <Hero event={event} config={config} />
+
+      {sections.countdown ? (
+        <section id="cuenta-regresiva" className="bg-sage-dark px-6 py-20 text-center sm:py-24">
+          <div className="mx-auto max-w-2xl">
+            <SectionHeading
+              eyebrow="Cuenta regresiva"
+              title="Falta poco"
+              tone="light"
+              description="Cada día nos acerca a celebrar juntos."
+            />
+            <Countdown targetDate={event.eventDate} />
+          </div>
+        </section>
+      ) : null}
+
+      {sections.story && config.story ? (
+        <Story title={config.story.title} body={config.story.body} />
+      ) : null}
+
+      {sections.gallery && config.gallery.length > 0 ? (
+        <Gallery images={config.gallery} />
+      ) : null}
+
+      {sections.itinerary && config.itinerary.length > 0 ? (
+        <Itinerary items={config.itinerary} />
+      ) : null}
+
+      {sections.dressCode && config.dressCode ? (
+        <DressCode title={config.dressCode.title} description={config.dressCode.description} />
+      ) : null}
+
+      {sections.gifts && config.gifts.length > 0 ? <GiftTables gifts={config.gifts} /> : null}
+
+      {sections.location && (event.ceremony || event.reception) ? (
+        <Location event={event} />
+      ) : null}
+
+      {sections.rsvp ? (
+        rsvpAction ? (
+          <LiveRsvp
+            guest={guest}
+            deadline={event.rsvpDeadline}
+            timezone={event.timezone}
+            note={config.rsvp.note}
+            contact={{
+              name: config.rsvp.contactName,
+              phone: config.rsvp.contactPhone,
+            }}
+            deadlinePassed={deadlinePassed}
+            action={rsvpAction}
+          />
+        ) : (
+          <Rsvp
+            token={token}
+            guest={guest}
+            deadline={event.rsvpDeadline}
+            timezone={event.timezone}
+            note={config.rsvp.note}
+            contact={{
+              name: config.rsvp.contactName,
+              phone: config.rsvp.contactPhone,
+            }}
+            demo={demo}
+            preview={preview}
+          />
+        )
+      ) : null}
+
+      <Footer event={event} config={config} />
+    </>
+  );
+
+  return (
+    <main style={paletteToCssVars(config.palette) as CSSProperties}>
+      {config.intro.enabled ? (
+        <EnvelopeIntro prompt={config.intro.prompt} sealText={sealText} names={names} dateLabel={dateLabel}>
+          {content}
+        </EnvelopeIntro>
+      ) : (
+        content
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,56 @@
+import { notFound } from "next/navigation";
+import { requireStaff } from "@/lib/auth/guard";
+import { templateRegistry } from "@/lib/templates";
+import { PageHeader } from "@/components/dashboard/page-header";
+import { EventForm } from "@/components/dashboard/events/event-form";
+import { updateEventAction } from "../../actions";
+
+export default async function EditEventPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { supabase } = await requireStaff();
+
+  const [{ data: event }, { data: clients }] = await Promise.all([
+    supabase
+      .from("events")
+      .select(
+        "id, client_id, title, host_names, event_type, status, event_date, timezone, rsvp_deadline, template_key, ceremony_name, ceremony_address, ceremony_maps_url, ceremony_starts_at, reception_name, reception_address, reception_maps_url, reception_starts_at",
+      )
+      .eq("id", eventId)
+      .maybeSingle(),
+    supabase.from("clients").select("id, name").order("name", { ascending: true }),
+  ]);
+
+  if (!event) {
+    notFound();
+  }
+
+  const templates = Object.values(templateRegistry).map((template) => ({
+    key: template.key,
+    name: template.name,
+  }));
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <PageHeader
+        eyebrow="Eventos"
+        title="Editar evento"
+        description="Cambia fechas, ubicaciones, estado o cliente. La configuración visual se edita aparte."
+      />
+
+      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+        <EventForm
+          action={updateEventAction}
+          clients={clients ?? []}
+          templates={templates}
+          initial={event}
+          submitLabel="Guardar cambios"
+          cancelHref={`/admin/events/${event.id}`}
+        />
+      </div>
+    </div>
+  );
+}

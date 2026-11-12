@@ -1,0 +1,174 @@
+# Estado del proyecto
+
+> Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
+
+**Última actualización:** 2026-11-11
+**Fase activa:** Rediseño del panel admin + búsqueda live de invitados
+**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Check-in QR, reportes y export CSV/XLSX funcionando. Rediseño admin en curso (shell listo; faltan páginas internas).
+
+## Progreso por fase
+
+| Fase | Descripción | Estado |
+|---|---|---|
+| 0 | Setup (Next.js, Tailwind, docs, CI, Supabase) | 🟡 Casi listo (falta CI y Git) |
+| 1 | Fundación y auth (schema, RLS, roles) | ✅ Hecho |
+| 2 | Clientes, eventos y plantillas | ✅ Hecho |
+| 3 | Invitados (CRUD, import, tokens, QR) | ✅ Hecho |
+| 4 | Invitación pública y RSVP | ✅ Hecho |
+| 5 | Notificaciones (email/WhatsApp) | 🟡 Email dry-run + WhatsApp click-to-chat; falta Resend/dominio |
+| 6 | Check-in y reportes | ✅ Hecho |
+| 7 | Hardening | ⬜ Siguiente |
+
+Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
+
+## Hecho
+
+- Alcance, stack, roles, modelo de datos y documentación base.
+- Proyecto Next.js 16 + React 19 + TypeScript + Tailwind 4 (pnpm).
+- Scripts `dev`, `build`, `start`, `lint`, `typecheck` (todos en verde).
+- Plantilla `wedding-classic` parametrizada con zod:
+  - Hero con nombres, fecha y ornamentos botánicos.
+  - Cuenta regresiva en vivo.
+  - Historia, galería, itinerario, código de vestimenta.
+  - Mesas de regalos (solo URLs `https`) y ceremonia/festejo con lugar, hora y mapa independientes.
+  - RSVP con selección de pases y estado al regresar.
+- Ruta pública `/i/[token]` con datos demo y 404 para token inválido.
+- Responsive y paleta ivory/sage/gold con fuentes Cormorant Garamond + Great Vibes.
+- Registro de plantillas en `lib/templates/index.ts`.
+- Supabase CLI instalada, `supabase/config.toml` y clientes (`lib/supabase/{client,server,admin}.ts`).
+- Migraciones Fase 1 escritas:
+  - `init_schema`: enums, `profiles`, `clients`, `templates`, `events` (con `ceremony_*`/`reception_*`), `event_members`, triggers e índices.
+  - `rls_policies`: RLS + helpers `is_admin`, `is_staff`, `has_event_access`, `has_client_access`.
+- Auth y dashboard (código):
+  - `proxy.ts` + `lib/supabase/session.ts` con refresh de sesión y protección de rutas.
+  - `/login` con email/password y redirección segura.
+  - Layout del dashboard con navegación por rol y logout.
+  - `/dashboard` redirige según rol; `/admin` con conteos; `/cliente` con eventos filtrados por RLS.
+- `pnpm db:push` cambiado a `supabase db push --remote` (CLI 3.x usa local por defecto).
+- Verificado: `/login` responde 200 y `/admin` sin sesión redirige a `/login?next=/admin`.
+- Base de datos remota:
+  - 3 migraciones aplicadas vía Management API (`init_schema`, `rls_policies`, `grants_core_tables`) y registradas en `supabase_migrations.schema_migrations`.
+  - `GRANT` explícitos para `authenticated`/`service_role`; sin ellos PostgREST devolvía `permission denied`.
+  - Tipos generados en `lib/supabase/database.types.ts`; clientes tipados con `Database`.
+  - Signups públicos desactivados (`disable_signup = true`).
+  - Prueba E2E temporal: crear usuario, login, perfil propio, templates visibles, clientes ocultos por RLS y borrado en cascada. Todo OK.
+  - Prueba con usuario admin temporal: ve todos los perfiles y puede consultar clientes/eventos. Todo OK.
+- Usuario administrador real creado y promovido a `admin` (perfil con nombre "Jonathan").
+- Fase 2 (clientes, eventos y plantilla):
+  - shadcn/ui instalado y tematizado con la paleta ivory/sage/gold.
+  - CRUD de clientes y eventos con Server Actions, zod y RLS.
+  - Slug automático, fechas con timezone, ceremonia y festejo separados.
+  - Bucket público `event-assets` con RLS (lectura pública, escritura solo staff).
+  - Editor completo de `template_config`: pareja, hero, historia, galería, itinerario, vestimenta, regalos, RSVP y visibilidad.
+  - Subida de imágenes (JPG/PNG/WebP, 5 MB) desde el editor.
+  - Preview real de la invitación con RSVP en modo demostración (sin persistir).
+  - Dashboard con agenda, conteos y accesos rápidos.
+  - Tests unitarios (Vitest): 22 pruebas de slug, fechas, defaults, paletas y validaciones.
+  - QA E2E temporal: CRUD, plantilla, Storage, RLS y render de páginas. 15/15 comportamientos verificados.
+- Personalización avanzada (Fase 2.1):
+  - Paleta por evento en `template_config.palette` con preset **Actual** y **Champagne**, editor de color pickers y verificación de contraste AA.
+  - Los colores se aplican con variables CSS con alcance; el dashboard conserva su paleta.
+  - Sobre de apertura animado en `template_config.intro`: tap/clic, swipe hacia arriba, teclado y `prefers-reduced-motion`; se muestra en cada visita.
+  - Sello de cera circular con relieve (sin gotas), sobre responsive (hasta 680 px en laptop), textura de papel, pliegues, sombra superior de apertura y 56 partículas doradas tipo bokeh cayendo detrás.
+  - Evento real actualizado: paleta champagne, sobre activo, hora 17:00, ceremonia/festejo corregidos y slug `boda-de-jonathan-y-xitlalic`.
+  - Tests y QA de paleta/sobre: 22 unitarios y 11/11 checks de render.
+- Fase 3 (invitados, tokens y QR):
+  - Migración `guest_groups`/`guests` + enum `rsvp_status`, constraints, índices, grants y RLS para staff y miembros del evento.
+  - RPCs `get_invitation_by_token` y `submit_rsvp` con hash SHA-256 y validación server-side de pases/deadline.
+  - CRUD de invitados y grupos, filtros, conteos y detalle con QR.
+  - Tokens de 32 bytes: solo se guarda el hash; link visible una vez y regeneración que invalida el anterior.
+  - Importación CSV y XLSX con plantilla, vista previa, validación, deduplicación por email y CSV de links descargable una sola vez.
+  - QR de check-in firmado con `guest_id` + HMAC (`QR_SIGNING_SECRET`), independiente del link.
+- Fase 4 (invitación pública y RSVP):
+  - `/i/[token]` resuelve el invitado por RPC anónima; solo eventos `active`.
+  - Render real con paleta, sobre y configuración del evento.
+  - RSVP persistente con server action; estado y pases se conservan al volver; deadline y límites validados en servidor.
+  - Token inválido/evento inactivo → 404.
+- Portal del cliente:
+  - Asignación de acceso por email desde el detalle del evento (usuario existente en Supabase Auth).
+  - Rutas `/cliente/[eventId]/guests`, nuevo, detalle, grupos e importación reutilizando los mismos componentes y acciones.
+  - El cliente puede gestionar invitados/grupos/importar; no accede a rutas de agencia ni a otros eventos.
+- Tests/QA: 47 unitarios; QA core 14/14, portal del cliente 12/12, notificaciones 4/4 y check-in/reportes 12/12.
+- Fase 5 (notificaciones, en curso):
+  - Token cifrado en DB (`token_encrypted`, AES-256-GCM) para reenviar el mismo link sin guardarlo en claro.
+  - Tabla `notifications` con canal, tipo, estado, idempotencia, error y auditoría.
+  - Cola de email + procesador por lotes + cron `/api/cron/reminders`.
+  - Adaptador Resend y plantillas HTML con branding; modo **dry-run** mientras no haya API key/dominio.
+  - UI: envío individual, envío masivo, recordatorios, procesar cola e historial por invitado.
+  - WhatsApp **click-to-chat**: abre `wa.me` con mensaje y link preparados; sin Cloud API ni plantillas Meta.
+- Fase 6 (check-in y reportes):
+  - Enum `checkin_method` y tabla `checkins` con **registros parciales** (varios por invitado).
+  - RPCs `check_in_guest` y `undo_checkin` staff-only; los pases se acumulan y validan contra `passes_granted`.
+  - `guests.checked_in_at` / `checked_in_passes` se actualizan como agregados.
+  - Página de check-in con cámara (`@zxing/browser`) + búsqueda manual, verificación de QR, registro parcial y undo.
+  - Reportes staff y lectura para el cliente: confirmaciones, check-in, completos/parciales, no-shows y desglose por grupo/mesa.
+  - Exportación CSV y XLSX de invitados y check-ins.
+  - QA: 12/12 check-in/reportes (RPC, límites, undo, RLS y UI).
+- Rediseño del panel admin (en curso):
+  - Shell nuevo con sidebar fija, navegación móvil, topbar, tema slate y acento sage/gold.
+  - Tokens `--color-admin-*`, `--color-taupe`, `PageHeader` y estados de carga.
+  - Reemplazo de la paleta heredada en `app/(dashboard)` y `components/dashboard`.
+- Búsqueda live de invitados:
+  - `GET /api/events/[eventId]/guests/search?q=` (staff) con búsqueda por nombre, correo, teléfono o últimos 4 del token.
+  - Componente `LiveGuestSearch` con debounce de 280 ms, usado en check-in; navega al invitado o al formulario de registro.
+- Escáner QR mejorado:
+  - Selector de cámara, resolución ideal 1280×720, subida de imagen (`decodeFromImageUrl`) y mensajes de error claros.
+
+## Siguiente
+
+1. Terminar el rediseño admin: dashboard, clientes/eventos, workspace del evento, invitados, check-in, reportes y portal del cliente.
+2. Extender la búsqueda live a la lista de invitados si hace falta (hoy el listado mantiene filtros server-side).
+3. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
+4. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
+5. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
+6. Agregar CI y conectar repo Git cuando esté disponible.
+
+## Notas técnicas
+
+- `Cache Components` está desactivado para tener renderizado dinámico convencional y 404 reales en `/i/[token]`.
+- Las imágenes SVG están permitidas en `next/image` vía `dangerouslyAllowSVG` (solo para placeholders locales).
+- Los links nuevos se guardan como hash + token cifrado. El hash resuelve el link público; el cifrado permite reenviarlo. Los invitados creados antes de esta fase no tienen `token_encrypted` y deben regenerar su enlace para notificaciones.
+- El QR de check-in es un payload firmado `guest:<uuid>:<hmac>` y no contiene el link de invitación.
+- Check-in: solo staff escribe; el cliente del evento puede leer check-ins y reportes. Los pases se acumulan por registros parciales y no pueden superar `passes_granted`.
+- Importación: CSV con `papaparse`, XLSX con `exceljs`; máximo 1,000 filas / 2 MB.
+- El portal del cliente usa `event_members`; el usuario debe existir en Supabase Auth y se vincula por email desde el detalle del evento.
+- Email: `RESEND_API_KEY` + `EMAIL_FROM`; sin ellos o con `NOTIFICATIONS_DRY_RUN=true` los envíos quedan como `dry_run`.
+- WhatsApp no usa API: se abre `wa.me/<teléfono>?text=<mensaje>` y el administrador/cliente envía manualmente.
+- Cron de recordatorios protegido por `CRON_SECRET`; programado en `vercel.json`.
+- La cola se puede procesar manualmente con “Procesar cola” en invitados.
+- La red de este entorno bloquea conexiones Postgres al pooler; migraciones y tipos se hacen por HTTPS con `pnpm db:push:api` y `pnpm db:types` (`SUPABASE_ACCESS_TOKEN`).
+- shadcn/ui se inicializó con preset `nova` y base Radix; los tokens de color y fuentes se ajustaron al diseño del proyecto.
+- Los colores personalizados viven en un bloque `@theme` (no inline) para que las utilidades usen `var(--color-*)` y se puedan sobreescribir por evento con variables CSS con alcance.
+- El sobre usa transformaciones 3D y variables de la paleta; no agrega dependencias.
+- El loader de Tailwind/Turbopack trata los `.module.css` como CSS global, así que el sobre usa `app/envelope.css` con clases prefijadas `inv-envelope-*`. No reintroducir un CSS module para esta animación sin verificar el hashing.
+- Storage: bucket público `event-assets`; las imágenes se guardan como URL pública en `template_config`.
+- Los tests unitarios corren con `pnpm test`.
+
+## Bloqueos / decisiones abiertas
+
+- **Git no está instalado** en el entorno actual; el repo aún no se inicializó.
+- **Resend**: falta cuenta, API key y dominio/remitente verificado para envío real. Mientras tanto se usa `NOTIFICATIONS_DRY_RUN=true`.
+- **Invitado existente**: Familia Ortiz necesita pegar su link actual (o regenerarlo) para habilitar email/WhatsApp y recordatorios.
+- Definir dominio final de producción y dominio de invitaciones.
+
+## Bitácora de sesiones
+
+| Fecha | Sesión | Resumen |
+|---|---|---|
+| 2026-11-10 | Kickoff | Definición de scope y creación de documentación maestra. |
+| 2026-11-10 | Setup + boda | Next.js inicializado, plantilla `wedding-classic` y RSVP demo funcionando. |
+| 2026-11-10 | Datos y venues | Nombres Jonathan & Xitlalic, 2 oct 2027, Salón Emporium y ceremonia/festejo separados. |
+| 2026-11-10 | DB remota | Migraciones aplicadas por Management API, grants, tipos, signups off y QA de RLS. |
+| 2026-11-10 | Admin | Usuario admin promovido y RLS de admin validada con usuario temporal. |
+| 2026-11-10 | Fase 2 | shadcn/ui, CRUD clientes/eventos, Storage, editor de plantilla, preview y tests. |
+| 2026-11-10 | Paleta + sobre | Preset champagne, editor de paleta, sobre animado y evento real corregido. |
+| 2026-11-10 | Sobre refinado | Sello de cera realista, tamaño responsive y partículas doradas. |
+| 2026-11-10 | Sobre v2 | Sombra superior de apertura, sello circular sin gota y más partículas. |
+| 2026-11-10 | Sobre v3 | Faldón inferior atenuado y diagonales/sombra enfocadas desde las esquinas superiores. |
+| 2026-11-11 | Fase 3 | Invitados, grupos, import CSV/XLSX, tokens, QR firmado y RLS. |
+| 2026-11-11 | Fase 4 | `/i/[token]` real, RSVP persistente y portal del cliente. |
+| 2026-11-11 | Feedback guardado | Resumen de errores junto al botón, ejemplos en secciones y filas vacías descartadas. |
+| 2026-11-11 | Fase 5 | Token cifrado, notificaciones, cola/cron dry-run, email Resend y WhatsApp click-to-chat. |
+| 2026-11-12 | Fase 6 | Check-in QR con parciales, undo, reportes admin/cliente y export CSV/XLSX. |
+| 2026-11-10 | Supabase base | CLI + config, clientes de Supabase y migraciones de esquema/RLS listas para `db push`. |
+| 2026-11-10 | Auth + dashboard | Proxy de sesión, login, layout y páginas por rol; push pendiente de DB password. |

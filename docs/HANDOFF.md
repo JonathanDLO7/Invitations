@@ -1,0 +1,140 @@
+# Handoff — próxima sesión
+
+> Documento de continuidad. Leer junto con `docs/STATUS.md` y `AGENTS.md`.
+> Última actualización: 2026-11-11 (rediseño admin + búsqueda live + cámara QR).
+
+## Prompt listo para copiar
+
+```text
+Continúa el proyecto "Invitations" en C:\Users\jdwww\source\repos\Invitations.
+
+Antes de tocar código lee, en este orden:
+1. AGENTS.md
+2. docs/HANDOFF.md
+3. docs/STATUS.md
+4. docs/MASTER_PLAN.md
+5. docs/DECISIONS.md
+6. docs/ENV.md
+
+Contexto: herramienta interna de agencia para invitaciones web. Fases 1–4 completas: Supabase cloud, auth/roles, dashboard, clientes/eventos, Storage, plantillas, paletas, sobre animado, invitados/grupos, importación CSV/XLSX, tokens, QR, invitación pública real con RSVP persistente y portal del cliente.
+
+Fases 1–4 y 6 completas. Fase 5 en curso: token cifrado para reenviar links, tabla de notificaciones, cola + cron, email con Resend en modo dry-run y WhatsApp click-to-chat. El evento real está activo y tiene 1 invitado (Familia Ortiz); su enlace debe pegarse en el detalle o regenerarse para habilitar email/WhatsApp y recordatorios.
+
+Siguiente prioritario: terminar el rediseño del panel admin (dashboard, listas, workspace del evento, invitados, check-in, reportes y portal del cliente). El shell ya está listo y la búsqueda live de invitados ya funciona en check-in. Después, configurar Resend y Fase 7 (hardening).
+
+Reglas clave:
+- La red de este entorno bloquea Postgres al pooler. Usa `pnpm db:push:api` y `pnpm db:types` (Management API; requieren SUPABASE_ACCESS_TOKEN en .env.local). No uses `pnpm db:push` salvo que la red lo permita.
+- No hay Docker ni Supabase local.
+- No muevas los colores personalizados de `@theme` a `@theme inline`; las paletas por evento dependen de variables CSS.
+- El sobre usa `app/envelope.css` con clases `inv-envelope-*`; los `.module.css` no se procesan bien con el loader actual.
+- Los links se guardan como hash + token cifrado (AES-256-GCM). No guardes tokens en claro ni los registres en logs.
+- WhatsApp es click-to-chat (`wa.me`); no requiere Cloud API ni plantillas de Meta.
+- Check-in: registros parciales en `checkins`; `guests.checked_in_passes` es la suma. Staff escribe; el cliente del evento solo lee reportes. El QR se valida con `QR_SIGNING_SECRET`.
+- Nunca expongas SUPABASE_SERVICE_ROLE_KEY, tokens ni datos personales en cliente, logs o documentación.
+- No hagas commit, push ni PR sin pedido explícito.
+- Al terminar actualiza `docs/STATUS.md`; si tomas una decisión arquitectónica, agrega una ADR.
+- Ejecuta `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` antes de reportar terminado.
+```
+
+## Dónde nos quedamos
+
+- **Fases 1–4 completas**: dashboard, CRUD, Storage, plantillas/paletas/sobre, invitados, import, tokens, QR, link público real, RSVP persistente y portal del cliente.
+- **Feedback del editor de plantilla**: el guardado ahora muestra un resumen de errores junto al botón, hace scroll a la sección con problema, precarga ejemplos en Historia/Vestimenta y descarta filas vacías de itinerario/regalos.
+- **Fase 5 en curso**:
+  - `guests.token_encrypted` (AES-256-GCM) para reenviar links estables sin guardarlos en claro.
+  - Tabla `notifications` con canal, tipo, estado, idempotencia, error y auditoría.
+  - Cola de email + procesador por lotes + cron `/api/cron/reminders` (protegido con `CRON_SECRET`).
+  - Resend + plantillas HTML; modo **dry-run** mientras no haya API key/dominio.
+  - UI: envío individual/masivo, recordatorios, procesar cola e historial por invitado.
+  - WhatsApp click-to-chat con mensaje y link preparados; envío manual.
+- **Fase 6 completada**:
+  - Tabla `checkins` con registros parciales, RPC `check_in_guest`/`undo_checkin` y agregados en `guests`.
+  - Check-in con cámara (`@zxing/browser`) + búsqueda manual, QR verificado en servidor y undo.
+  - Reportes admin y lectura para el cliente; export CSV/XLSX de invitados y check-ins.
+- **Rediseño admin (en curso)**:
+  - Shell nuevo: sidebar fija, sheet móvil, topbar, `PageHeader`, loading y tema slate con acento sage/gold.
+  - Tokens `--color-admin-*`/`--color-taupe` y reemplazo de la paleta heredada en las rutas del dashboard.
+  - Pendiente: dashboard, listas de clientes/eventos, workspace del evento, invitados, check-in, reportes y portal del cliente.
+- **Búsqueda live de invitados**:
+  - `GET /api/events/[eventId]/guests/search?q=` (solo staff), debounce de 280 ms.
+  - `components/dashboard/checkin/live-guest-search.tsx` reutilizable; en check-in navega a `?guest=<id>`.
+- **Escáner QR**: selector de cámara, 1280×720, subida de imagen con `decodeFromImageUrl` y errores claros.
+
+## Evento real
+
+- Cliente: **Jonathan y Xitlalic** (`fe377be9-2a3f-4189-9bfb-e8a24f34c254`).
+- Evento: **Boda de Jonathan y Xitlalic** (`e61f381f-f3ea-40c4-af01-069f4ba8223c`), estado `active`.
+- Slug: `boda-de-jonathan-y-xitlalic`.
+- Fecha: 2027-10-02 17:00, `America/Ciudad_Juarez`.
+- Ceremonia: **Iglesia Emmanuel 7**, Galeana, 17:00.
+- Festejo: **Salón Emporium**, Av. La Raza, 19:00.
+- Deadline RSVP: `2027-09-28T01:25:00Z`.
+- Paleta champagne e intro activos.
+- Invitados: **Familia Ortiz** (6 pases). No tiene `token_encrypted`; en su detalle puede pegar el link actual para habilitar notificaciones sin invalidarlo, o regenerarlo (invalida el anterior).
+- Preview: `/admin/events/e61f381f-f3ea-40c4-af01-069f4ba8223c/preview`.
+
+## Siguiente
+
+### Rediseño admin — terminar
+1. Dashboard `/admin` y listas de clientes/eventos con KPIs y tablas compactas.
+2. Workspace del evento con tabs, invitados, check-in y reportes.
+3. Portal del cliente con el mismo lenguaje visual (sin tocar la invitación pública).
+4. QA responsive y verificación de contraste en las pantallas nuevas.
+
+### Fase 5 — cerrar email real
+1. Crear cuenta en Resend y verificar dominio/remitente.
+2. Agregar `RESEND_API_KEY` y `EMAIL_FROM` a `.env.local` y Vercel.
+3. Poner `NOTIFICATIONS_DRY_RUN=false` y enviar un email de prueba al correo del administrador.
+4. Enviar invitación/recordatorio a un invitado de prueba y revisar el historial.
+5. Pegar el link actual de Familia Ortiz (o regenerarlo) y compartir por WhatsApp/email.
+
+### Fase 6 — completada
+- Check-in QR con cámara + manual, check-ins parciales, undo y reportes.
+- Export CSV/XLSX funcionando desde reportes.
+- QA de check-in/reportes 12/12.
+
+### Fase 7 — hardening
+- Rate limiting en RSVP y endpoints públicos.
+- Monitoreo de errores/logs y revisión final de RLS.
+- Accesibilidad, responsive y cobertura de tests.
+- CI y despliegue a Vercel.
+
+## Comandos
+
+```bash
+pnpm dev
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+
+pnpm db:push:api   # migraciones por Management API (red sin Postgres)
+pnpm db:types      # tipos de Supabase por Management API
+```
+
+## Notas técnicas / trampas
+
+- `SUPABASE_ACCESS_TOKEN`, `GUEST_TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `QR_SIGNING_SECRET` y demás secretos viven solo en `.env.local` (ignorado por Git).
+- Esos secretos deben configurarse también en Vercel para producción.
+- `NOTIFICATIONS_DRY_RUN=true` evita envíos reales; los registros quedan como `dry_run`.
+- El cron de Vercel está en `vercel.json` y llama `/api/cron/reminders`; envía `Authorization: Bearer $CRON_SECRET`.
+- La cola se puede procesar manualmente con “Procesar cola”.
+- Los invitados creados antes de Fase 5 no tienen `token_encrypted`; pueden pegar su link actual en el detalle para habilitar notificaciones sin invalidarlo, o regenerarlo.
+- La importación acepta CSV/XLSX; plantilla en `public/templates/invitados.csv`.
+- El portal del cliente requiere que el usuario exista en Supabase Auth; se vincula por email.
+- El link público solo funciona con evento `active`; el preview del admin funciona en borrador.
+- El RSVP del preview es local; el RSVP público es persistente.
+
+## QA de la última sesión
+
+- 47 tests unitarios (tokens, cifrado, QR, WhatsApp, import CSV/XLSX, slug, fechas, paletas, validaciones y métricas de reportes).
+- QA core 14/14; portal del cliente 12/12.
+- QA de cola de notificaciones 4/4: encolado, cron, invitación/recordatorio en `dry_run`.
+- QA de check-in/reportes 12/12: parciales, límite, undo, RLS y UI.
+
+## No hacer
+
+- No commit/push/PR sin pedido.
+- No revertir ADRs sin justificar.
+- No usar `service_role` en componentes cliente.
+- No exponer tokens, contraseñas ni datos personales en logs o documentación.
