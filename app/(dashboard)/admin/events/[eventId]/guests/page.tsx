@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Plus, Search, Upload, Users } from "lucide-react";
+import { Clock, Plus, Search, Ticket, Upload, Users } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -15,13 +14,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { KpiCard } from "@/components/dashboard/kpi-card";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
+import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { BulkNotificationButtons } from "@/components/dashboard/notifications/bulk-notification-buttons";
-
-const statusLabels = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  declined: "Declinado",
-} as const;
 
 export default async function GuestsPage({
   params,
@@ -118,7 +115,9 @@ export default async function GuestsPage({
         }
       />
 
-      <div className="rounded-xl border border-admin-border bg-white/70 p-4">
+      <EventTabs eventId={event.id} />
+
+      <div className="rounded-xl border border-admin-border bg-white p-4">
         <p className="mb-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
           Notificaciones
         </p>
@@ -126,25 +125,32 @@ export default async function GuestsPage({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
-          <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Invitados</p>
-          <p className="mt-2 font-sans font-semibold tracking-tight text-4xl font-light text-admin-ink">{allGuests.length}</p>
-        </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
-          <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Pases</p>
-          <p className="mt-2 font-sans font-semibold tracking-tight text-4xl font-light text-admin-ink">
-            {totals.confirmed}
-            <span className="text-lg text-admin-muted"> / {totals.granted}</span>
-          </p>
-          <p className="mt-1 text-xs text-admin-muted">confirmados / otorgados</p>
-        </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
-          <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Pendientes</p>
-          <p className="mt-2 font-sans font-semibold tracking-tight text-4xl font-light text-admin-ink">{totals.pending}</p>
-        </div>
+        <KpiCard
+          label="Invitados"
+          value={allGuests.length}
+          hint="Personas y familias registradas"
+          icon={<Users className="h-4 w-4" />}
+        />
+        <KpiCard
+          label="Pases"
+          value={
+            <span>
+              {totals.confirmed}
+              <span className="text-lg font-normal text-admin-muted"> / {totals.granted}</span>
+            </span>
+          }
+          hint="Confirmados / otorgados"
+          icon={<Ticket className="h-4 w-4" />}
+        />
+        <KpiCard
+          label="Pendientes"
+          value={totals.pending}
+          hint="Sin confirmar asistencia"
+          icon={<Clock className="h-4 w-4" />}
+        />
       </div>
 
-      <form className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-white/70 p-4">
+      <form className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-white p-4">
         <div className="min-w-52 flex-1">
           <label htmlFor="q" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
             Buscar
@@ -198,19 +204,34 @@ export default async function GuestsPage({
       </form>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-admin-border bg-white/70 p-10 text-center">
-          <CalendarDays className="mx-auto h-6 w-6 text-admin-accent" />
-          <h2 className="mt-3 font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">
-            {allGuests.length === 0 ? "Aún no hay invitados" : "Sin resultados"}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-admin-muted">
-            {allGuests.length === 0
+        <EmptyState
+          icon={
+            allGuests.length === 0 ? (
+              <Users className="h-4 w-4" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )
+          }
+          title={allGuests.length === 0 ? "Aún no hay invitados" : "Sin resultados"}
+          description={
+            allGuests.length === 0
               ? "Agrega invitados uno por uno o importa un CSV/Excel."
-              : "Prueba con otro término o limpia los filtros."}
-          </p>
-        </div>
+              : "Prueba con otro término o limpia los filtros."
+          }
+          action={
+            allGuests.length === 0 ? (
+              <Button asChild className="h-9 px-4">
+                <Link href={`/admin/events/${event.id}/guests/new`}>Nuevo invitado</Link>
+              </Button>
+            ) : (
+              <Button asChild variant="outline" className="h-9 px-4">
+                <Link href={`/admin/events/${event.id}/guests`}>Limpiar filtros</Link>
+              </Button>
+            )
+          }
+        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white/70">
+        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
           <Table>
             <TableHeader>
               <TableRow>
@@ -228,7 +249,7 @@ export default async function GuestsPage({
                   <TableCell>
                     <Link
                       href={`/admin/events/${event.id}/guests/${guest.id}`}
-                      className="font-sans font-semibold tracking-tight text-lg text-admin-ink hover:text-sage-dark"
+                      className="font-semibold tracking-tight text-lg text-admin-ink hover:text-sage-dark"
                     >
                       {guest.full_name}
                     </Link>
@@ -242,17 +263,8 @@ export default async function GuestsPage({
                     {guest.passes_confirmed} / {guest.passes_granted}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        guest.rsvp_status === "confirmed"
-                          ? "default"
-                          : guest.rsvp_status === "declined"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                    >
-                      {statusLabels[guest.rsvp_status]}
-                    </Badge>
+                    <RsvpStatusBadge status={guest.rsvp_status} />
+
                   </TableCell>
                   <TableCell className="text-xs text-admin-muted">…{guest.token_hint}</TableCell>
                   <TableCell>

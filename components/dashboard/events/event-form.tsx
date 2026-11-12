@@ -72,7 +72,7 @@ function FormSection({
   return (
     <section className="space-y-5 rounded-xl border border-admin-border bg-admin-bg/60 p-5 sm:p-6">
       <div>
-        <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">{title}</h2>
+        <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">{title}</h2>
         <p className="mt-1 text-xs text-admin-muted">{description}</p>
       </div>
       {children}

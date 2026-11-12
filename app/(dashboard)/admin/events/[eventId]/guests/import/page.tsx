@@ -35,7 +35,7 @@ export default async function ImportGuestsPage({
         }
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <ImportWizard eventId={event.id} basePath={`/admin/events/${event.id}/guests`} />
       </div>
     </div>

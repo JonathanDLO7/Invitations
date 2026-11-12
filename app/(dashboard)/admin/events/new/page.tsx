@@ -23,8 +23,8 @@ export default async function NewEventPage({
     return (
       <div className="mx-auto max-w-2xl space-y-6 text-center">
         <PageHeader eyebrow="Eventos" title="Nuevo evento" />
-        <div className="rounded-2xl border border-admin-border bg-white/70 p-10">
-          <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Primero crea un cliente</h2>
+        <div className="rounded-xl border border-admin-border bg-white p-10">
+          <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">Primero crea un cliente</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-admin-muted">
             Cada evento pertenece a un cliente. Crea el cliente y vuelve para registrar el evento.
           </p>
@@ -54,7 +54,7 @@ export default async function NewEventPage({
         description="Define las fechas, ubicaciones y la plantilla inicial. Después podrás personalizar todo el contenido."
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <EventForm
           action={createEventAction}
           clients={clients ?? []}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 import { GuestForm } from "@/components/dashboard/guests/guest-form";
 import { createGuestAction } from "@/lib/guests/guest-actions";
 
@@ -39,7 +40,9 @@ export default async function NewGuestPage({
         }
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <ClientEventTabs eventId={event.id} />
+
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <GuestForm
           action={createGuestAction}
           eventId={event.id}

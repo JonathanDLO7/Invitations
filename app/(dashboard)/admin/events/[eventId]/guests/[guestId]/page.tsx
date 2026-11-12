@@ -121,7 +121,7 @@ export default async function GuestDetailPage({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Estado</p>
           <div className="mt-3">
             <Badge
@@ -137,15 +137,15 @@ export default async function GuestDetailPage({
             </Badge>
           </div>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Pases</p>
-          <p className="mt-2 flex items-center gap-2 font-sans font-semibold tracking-tight text-2xl text-admin-ink">
+          <p className="mt-2 flex items-center gap-2 font-semibold tracking-tight text-2xl text-admin-ink">
             <Ticket className="h-4 w-4 text-admin-accent" />
             {guest.passes_confirmed} / {guest.passes_granted}
           </p>
           <p className="mt-1 text-xs text-admin-muted">confirmados / otorgados</p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Contacto</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-admin-ink">
             <Mail className="h-4 w-4 text-admin-accent" />
@@ -156,7 +156,7 @@ export default async function GuestDetailPage({
             {guest.phone ?? "Sin teléfono"}
           </p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Link</p>
           <p className="mt-2 font-mono text-sm text-admin-ink">…{guest.token_hint}</p>
           <p className="mt-1 text-xs text-admin-muted">Solo se guarda el hash.</p>
@@ -164,7 +164,7 @@ export default async function GuestDetailPage({
       </div>
 
       <div className="grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             <QrCode className="h-3.5 w-3.5" />
             QR de check-in
@@ -196,7 +196,7 @@ export default async function GuestDetailPage({
           )}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Enlace de invitación
           </p>
@@ -216,7 +216,7 @@ export default async function GuestDetailPage({
           canEmail
         />
 
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Historial de notificaciones
           </p>
@@ -257,8 +257,8 @@ export default async function GuestDetailPage({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
-        <h2 className="mb-5 font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Editar invitado</h2>
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
+        <h2 className="mb-5 font-semibold tracking-tight text-2xl text-admin-ink">Editar invitado</h2>
         <GuestForm
           action={updateGuestAction}
           eventId={event.id}

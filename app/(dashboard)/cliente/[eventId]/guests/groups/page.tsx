@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Users } from "lucide-react";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { SectionCard } from "@/components/dashboard/section-card";
+import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 import { GroupCreateForm } from "@/components/dashboard/guests/group-create-form";
 import { GroupRow } from "@/components/dashboard/guests/group-row";
 
@@ -46,16 +50,19 @@ export default async function GroupsPage({
         }
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6">
-        <h2 className="mb-4 font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Nuevo grupo</h2>
+      <ClientEventTabs eventId={event.id} />
+
+      <SectionCard eyebrow="Organización" title="Nuevo grupo">
         <GroupCreateForm eventId={event.id} basePath={`/cliente/${event.id}/guests`} />
-      </div>
+      </SectionCard>
 
       <div className="space-y-3">
         {(groups ?? []).length === 0 ? (
-          <div className="rounded-2xl border border-admin-border bg-white/70 p-8 text-center text-sm text-admin-muted">
-            Aún no hay grupos. Crea el primero arriba.
-          </div>
+          <EmptyState
+            icon={<Users className="h-4 w-4" />}
+            title="Aún no hay grupos"
+            description="Crea el primero arriba para organizar familias o mesas."
+          />
         ) : (
           (groups ?? []).map((group) => (
             <GroupRow

@@ -4,7 +4,7 @@
 
 **Última actualización:** 2026-11-11
 **Fase activa:** Rediseño del panel admin + búsqueda live de invitados
-**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Check-in QR, reportes y export CSV/XLSX funcionando. Rediseño admin en curso (shell listo; faltan páginas internas).
+**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Check-in QR, reportes y export CSV/XLSX funcionando. Rediseño admin con shell, dashboard, listas, workspace del evento y portal del cliente; falta QA visual/responsive.
 
 ## Progreso por fase
 
@@ -104,10 +104,17 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Reportes staff y lectura para el cliente: confirmaciones, check-in, completos/parciales, no-shows y desglose por grupo/mesa.
   - Exportación CSV y XLSX de invitados y check-ins.
   - QA: 12/12 check-in/reportes (RPC, límites, undo, RLS y UI).
-- Rediseño del panel admin (en curso):
+- Rediseño del panel admin:
   - Shell nuevo con sidebar fija, navegación móvil, topbar, tema slate y acento sage/gold.
   - Tokens `--color-admin-*`, `--color-taupe`, `PageHeader` y estados de carga.
-  - Reemplazo de la paleta heredada en `app/(dashboard)` y `components/dashboard`.
+  - Componentes compartidos: `KpiCard`, `SectionCard`, `EmptyState`, `EventStatusBadge`, `RsvpStatusBadge` y `EventTabs`.
+  - Dashboard con KPIs, agenda de próximos eventos, atajos y preview destacado.
+  - Listas de clientes y eventos con KPIs, búsqueda, filtros y tablas compactas.
+  - Workspace del evento con tabs (Resumen, Plantilla, Invitados, Check-in, Reportes, Ajustes) y KPIs de invitados/pases/check-in.
+  - Portal del cliente rediseñado con KPIs y tarjetas de evento.
+  - Subpáginas del cliente pulidas: tabs de evento (`Invitados`/`Reportes`), KPIs de invitados, grupos con `SectionCard`, importación/nuevo invitado y detalle con `RsvpStatusBadge`.
+  - Tablas de reportes con scroll horizontal y badges consistentes; listas vacías con `EmptyState`.
+  - Normalización de tarjetas (`bg-white`, `rounded-xl`) y eliminación de clases tipográficas contradictorias.
 - Búsqueda live de invitados:
   - `GET /api/events/[eventId]/guests/search?q=` (staff) con búsqueda por nombre, correo, teléfono o últimos 4 del token.
   - Componente `LiveGuestSearch` con debounce de 280 ms, usado en check-in; navega al invitado o al formulario de registro.
@@ -116,7 +123,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 
 ## Siguiente
 
-1. Terminar el rediseño admin: dashboard, clientes/eventos, workspace del evento, invitados, check-in, reportes y portal del cliente.
+1. QA visual en navegador (desktop/móvil) de dashboard, listas, workspace, check-in y portal del cliente.
 2. Extender la búsqueda live a la lista de invitados si hace falta (hoy el listado mantiene filtros server-side).
 3. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
 4. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/guard";
 import { getEventConfig, parseWeddingConfig } from "@/lib/events/mapper";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { TemplateEditor } from "@/components/dashboard/template/template-editor";
 import { saveTemplateConfigAction } from "../../actions";
 
@@ -34,7 +35,9 @@ export default async function EventTemplatePage({
         description="Personaliza cada sección. Los cambios se reflejan en la vista previa y en la invitación publicada."
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-5 sm:p-8">
+      <EventTabs eventId={event.id} />
+
+      <div className="rounded-xl border border-admin-border bg-white p-5 sm:p-8">
         <TemplateEditor
           eventId={event.id}
           initialConfig={config}

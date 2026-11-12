@@ -7,18 +7,13 @@ import { verifyGuestQr } from "@/lib/guests/qr";
 import { computeReportMetrics } from "@/lib/checkin/metrics";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LiveGuestSearch } from "@/components/dashboard/checkin/live-guest-search";
-import { Badge } from "@/components/ui/badge";
+import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { QrScanner } from "@/components/dashboard/checkin/qr-scanner";
 import { CheckinForm } from "@/components/dashboard/checkin/checkin-form";
 import { UndoCheckinButton } from "@/components/dashboard/checkin/undo-checkin-button";
-
-const rsvpLabels = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  declined: "Declinado",
-} as const;
 
 export default async function CheckinPage({
   params,
@@ -160,8 +155,10 @@ export default async function CheckinPage({
         }
       />
 
+      <EventTabs eventId={event.id} />
+
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             <QrCode className="h-3.5 w-3.5" />
             Escanear QR
@@ -169,7 +166,7 @@ export default async function CheckinPage({
           <QrScanner eventId={event.id} />
         </div>
 
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             <Search className="h-3.5 w-3.5" />
             Búsqueda de invitados
@@ -185,13 +182,13 @@ export default async function CheckinPage({
       ) : null}
 
       {guest ? (
-        <div className="space-y-4 rounded-xl border border-admin-border bg-white/80 p-5 sm:p-6">
+        <div className="space-y-4 rounded-xl border border-admin-border bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
                 Invitado
               </p>
-              <h2 className="mt-1 font-sans font-semibold tracking-tight text-3xl font-light text-admin-ink">{guest.full_name}</h2>
+              <h2 className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">{guest.full_name}</h2>
               <p className="mt-1 text-sm text-admin-muted">
                 {[
                   guest.group_id ? groupNames.get(guest.group_id) : null,
@@ -204,17 +201,7 @@ export default async function CheckinPage({
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Badge
-                variant={
-                  guest.rsvp_status === "confirmed"
-                    ? "default"
-                    : guest.rsvp_status === "declined"
-                      ? "destructive"
-                      : "secondary"
-                }
-              >
-                {rsvpLabels[guest.rsvp_status]}
-              </Badge>
+              <RsvpStatusBadge status={guest.rsvp_status} />
               <Button asChild variant="ghost" size="sm">
                 <Link href={`/admin/events/${event.id}/guests/${guest.id}`}>Ver invitado</Link>
               </Button>
@@ -224,19 +211,19 @@ export default async function CheckinPage({
           <div className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-xl bg-admin-bg p-3">
               <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Otorgados</p>
-              <p className="mt-1 font-sans font-semibold tracking-tight text-2xl text-admin-ink">{guest.passes_granted}</p>
+              <p className="mt-1 font-semibold tracking-tight text-2xl text-admin-ink">{guest.passes_granted}</p>
             </div>
             <div className="rounded-xl bg-admin-bg p-3">
               <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Confirmados</p>
-              <p className="mt-1 font-sans font-semibold tracking-tight text-2xl text-admin-ink">{guest.passes_confirmed}</p>
+              <p className="mt-1 font-semibold tracking-tight text-2xl text-admin-ink">{guest.passes_confirmed}</p>
             </div>
             <div className="rounded-xl bg-admin-bg p-3">
               <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Registrados</p>
-              <p className="mt-1 font-sans font-semibold tracking-tight text-2xl text-admin-ink">{checked}</p>
+              <p className="mt-1 font-semibold tracking-tight text-2xl text-admin-ink">{checked}</p>
             </div>
             <div className="rounded-xl bg-admin-bg p-3">
               <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Restantes</p>
-              <p className="mt-1 font-sans font-semibold tracking-tight text-2xl text-admin-ink">{remaining}</p>
+              <p className="mt-1 font-semibold tracking-tight text-2xl text-admin-ink">{remaining}</p>
             </div>
           </div>
 
@@ -288,30 +275,30 @@ export default async function CheckinPage({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-4">
+        <div className="rounded-xl border border-admin-border bg-white p-4">
           <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Con check-in</p>
-          <p className="mt-1 font-sans font-semibold tracking-tight text-3xl text-admin-ink">{stats.checkedGuests}</p>
+          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">{stats.checkedGuests}</p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-4">
+        <div className="rounded-xl border border-admin-border bg-white p-4">
           <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Pases registrados</p>
-          <p className="mt-1 font-sans font-semibold tracking-tight text-3xl text-admin-ink">
+          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">
             {stats.checkedPasses}
             <span className="text-base text-admin-muted"> / {stats.granted}</span>
           </p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-4">
+        <div className="rounded-xl border border-admin-border bg-white p-4">
           <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Completos / parciales</p>
-          <p className="mt-1 font-sans font-semibold tracking-tight text-3xl text-admin-ink">
+          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">
             {stats.full} <span className="text-base text-admin-muted">/ {stats.partial}</span>
           </p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-4">
+        <div className="rounded-xl border border-admin-border bg-white p-4">
           <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Sin ningún check-in</p>
-          <p className="mt-1 font-sans font-semibold tracking-tight text-3xl text-admin-ink">{stats.noShows}</p>
+          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">{stats.noShows}</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+      <div className="rounded-xl border border-admin-border bg-white p-5">
         <p className="mb-3 flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
           <Users className="h-3.5 w-3.5" />
           Check-ins recientes

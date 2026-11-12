@@ -29,7 +29,7 @@ export function GroupRow({
   );
 
   return (
-    <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+    <div className="rounded-xl border border-admin-border bg-white p-5">
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="basePath" value={basePath} />

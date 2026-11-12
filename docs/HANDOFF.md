@@ -20,7 +20,7 @@ Contexto: herramienta interna de agencia para invitaciones web. Fases 1–4 comp
 
 Fases 1–4 y 6 completas. Fase 5 en curso: token cifrado para reenviar links, tabla de notificaciones, cola + cron, email con Resend en modo dry-run y WhatsApp click-to-chat. El evento real está activo y tiene 1 invitado (Familia Ortiz); su enlace debe pegarse en el detalle o regenerarse para habilitar email/WhatsApp y recordatorios.
 
-Siguiente prioritario: terminar el rediseño del panel admin (dashboard, listas, workspace del evento, invitados, check-in, reportes y portal del cliente). El shell ya está listo y la búsqueda live de invitados ya funciona en check-in. Después, configurar Resend y Fase 7 (hardening).
+Siguiente prioritario: QA visual en navegador (desktop/móvil) del rediseño admin y del portal del cliente. El rediseño funcional y el pulido de subpáginas ya están implementados; la búsqueda live funciona en check-in. Después, configurar Resend y Fase 7 (hardening).
 
 Reglas clave:
 - La red de este entorno bloquea Postgres al pooler. Usa `pnpm db:push:api` y `pnpm db:types` (Management API; requieren SUPABASE_ACCESS_TOKEN en .env.local). No uses `pnpm db:push` salvo que la red lo permita.
@@ -51,10 +51,13 @@ Reglas clave:
   - Tabla `checkins` con registros parciales, RPC `check_in_guest`/`undo_checkin` y agregados en `guests`.
   - Check-in con cámara (`@zxing/browser`) + búsqueda manual, QR verificado en servidor y undo.
   - Reportes admin y lectura para el cliente; export CSV/XLSX de invitados y check-ins.
-- **Rediseño admin (en curso)**:
-  - Shell nuevo: sidebar fija, sheet móvil, topbar, `PageHeader`, loading y tema slate con acento sage/gold.
-  - Tokens `--color-admin-*`/`--color-taupe` y reemplazo de la paleta heredada en las rutas del dashboard.
-  - Pendiente: dashboard, listas de clientes/eventos, workspace del evento, invitados, check-in, reportes y portal del cliente.
+- **Rediseño admin (base terminada)**:
+  - Shell: sidebar fija, sheet móvil, topbar, `PageHeader`, loading y tema slate con acento sage/gold.
+  - Componentes: `KpiCard`, `SectionCard`, `EmptyState`, `EventStatusBadge`, `RsvpStatusBadge` y `EventTabs`.
+  - Dashboard, clientes, eventos, workspace del evento (con tabs), invitados y portal del cliente rediseñados.
+  - Subpáginas del cliente con tabs `Invitados`/`Reportes`, KPIs, listas vacías y detalle con badges consistentes.
+  - Tablas de reportes con scroll horizontal; normalizadas tarjetas, radios y tipografía en `app/(dashboard)` y `components/dashboard`.
+  - Pendiente: QA visual en navegador (desktop/móvil).
 - **Búsqueda live de invitados**:
   - `GET /api/events/[eventId]/guests/search?q=` (solo staff), debounce de 280 ms.
   - `components/dashboard/checkin/live-guest-search.tsx` reutilizable; en check-in navega a `?guest=<id>`.
@@ -75,11 +78,10 @@ Reglas clave:
 
 ## Siguiente
 
-### Rediseño admin — terminar
-1. Dashboard `/admin` y listas de clientes/eventos con KPIs y tablas compactas.
-2. Workspace del evento con tabs, invitados, check-in y reportes.
-3. Portal del cliente con el mismo lenguaje visual (sin tocar la invitación pública).
-4. QA responsive y verificación de contraste en las pantallas nuevas.
+### Rediseño admin — QA visual
+1. Revisar en navegador desktop y móvil: dashboard, clientes, eventos, workspace con tabs, invitados, check-in y reportes.
+2. Revisar portal del cliente: lista de eventos, invitados, grupos, importación, nuevo invitado y detalle.
+3. Verificar contraste, foco de teclado y scroll de tablas/acciones en pantallas pequeñas.
 
 ### Fase 5 — cerrar email real
 1. Crear cuenta en Resend y verificar dominio/remitente.

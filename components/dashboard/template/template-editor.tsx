@@ -171,7 +171,7 @@ function EditorSection({ title, description, toggle, children }: SectionProps) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">{title}</h2>
+          <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">{title}</h2>
           <p className="mt-1 text-xs text-admin-muted">{description}</p>
         </div>
         {toggle}

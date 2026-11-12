@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 import { EventReport } from "@/components/dashboard/reports/event-report";
 
 export default async function ClientReportsPage({
@@ -40,6 +41,8 @@ export default async function ClientReportsPage({
           </div>
         }
       />
+
+      <ClientEventTabs eventId={event.id} />
 
       <EventReport eventId={event.id} />
     </div>

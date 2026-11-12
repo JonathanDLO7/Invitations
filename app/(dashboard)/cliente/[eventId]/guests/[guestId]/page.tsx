@@ -5,20 +5,15 @@ import { Download, Mail, Phone, QrCode, Ticket } from "lucide-react";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { getEventConfig } from "@/lib/events/mapper";
 import { generateGuestQrDataUrl } from "@/lib/guests/qr";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
+import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 import { ConfirmDeleteDialog } from "@/components/dashboard/confirm-delete-dialog";
 import { GuestForm } from "@/components/dashboard/guests/guest-form";
 import { GuestLinkActions } from "@/components/dashboard/guests/guest-link-actions";
 import { GuestShareCard } from "@/components/dashboard/guests/guest-share-card";
 import { deleteGuestAction, updateGuestAction } from "@/lib/guests/guest-actions";
-
-const statusLabels = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  declined: "Declinado",
-} as const;
 
 export default async function GuestDetailPage({
   params,
@@ -91,43 +86,35 @@ export default async function GuestDetailPage({
         }
       />
 
+      <ClientEventTabs eventId={event.id} />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Estado</p>
           <div className="mt-3">
-            <Badge
-              variant={
-                guest.rsvp_status === "confirmed"
-                  ? "default"
-                  : guest.rsvp_status === "declined"
-                    ? "destructive"
-                    : "secondary"
-              }
-            >
-              {statusLabels[guest.rsvp_status]}
-            </Badge>
+            <RsvpStatusBadge status={guest.rsvp_status} />
           </div>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Pases</p>
-          <p className="mt-2 flex items-center gap-2 font-sans font-semibold tracking-tight text-2xl text-admin-ink">
+          <p className="mt-2 flex items-center gap-2 font-semibold tracking-tight text-2xl text-admin-ink">
             <Ticket className="h-4 w-4 text-admin-accent" />
             {guest.passes_confirmed} / {guest.passes_granted}
           </p>
           <p className="mt-1 text-xs text-admin-muted">confirmados / otorgados</p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Contacto</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-admin-ink">
-            <Mail className="h-4 w-4 text-admin-accent" />
-            {guest.email ?? "Sin correo"}
+            <Mail className="h-4 w-4 shrink-0 text-admin-accent" />
+            <span className="truncate">{guest.email ?? "Sin correo"}</span>
           </p>
           <p className="mt-1 flex items-center gap-2 text-sm text-admin-ink">
-            <Phone className="h-4 w-4 text-admin-accent" />
-            {guest.phone ?? "Sin teléfono"}
+            <Phone className="h-4 w-4 shrink-0 text-admin-accent" />
+            <span className="truncate">{guest.phone ?? "Sin teléfono"}</span>
           </p>
         </div>
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">Link</p>
           <p className="mt-2 font-mono text-sm text-admin-ink">…{guest.token_hint}</p>
           <p className="mt-1 text-xs text-admin-muted">Solo se guarda el hash.</p>
@@ -135,7 +122,7 @@ export default async function GuestDetailPage({
       </div>
 
       <div className="grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             <QrCode className="h-3.5 w-3.5" />
             QR de check-in
@@ -167,7 +154,7 @@ export default async function GuestDetailPage({
           )}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Enlace de invitación
           </p>
@@ -186,8 +173,8 @@ export default async function GuestDetailPage({
         canEmail={false}
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
-        <h2 className="mb-5 font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Editar invitado</h2>
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
+        <h2 className="mb-5 font-semibold tracking-tight text-2xl text-admin-ink">Editar invitado</h2>
         <GuestForm
           action={updateGuestAction}
           eventId={event.id}

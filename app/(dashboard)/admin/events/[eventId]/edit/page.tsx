@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/guard";
 import { templateRegistry } from "@/lib/templates";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { EventForm } from "@/components/dashboard/events/event-form";
 import { updateEventAction } from "../../actions";
 
@@ -41,7 +42,9 @@ export default async function EditEventPage({
         description="Cambia fechas, ubicaciones, estado o cliente. La configuración visual se edita aparte."
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <EventTabs eventId={event.id} />
+
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <EventForm
           action={updateEventAction}
           clients={clients ?? []}

@@ -46,14 +46,14 @@ export default async function GroupsPage({
         }
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6">
-        <h2 className="mb-4 font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Nuevo grupo</h2>
+      <div className="rounded-xl border border-admin-border bg-white p-6">
+        <h2 className="mb-4 font-semibold tracking-tight text-2xl text-admin-ink">Nuevo grupo</h2>
         <GroupCreateForm eventId={event.id} basePath={`/admin/events/${event.id}/guests`} />
       </div>
 
       <div className="space-y-3">
         {(groups ?? []).length === 0 ? (
-          <div className="rounded-2xl border border-admin-border bg-white/70 p-8 text-center text-sm text-admin-muted">
+          <div className="rounded-xl border border-admin-border bg-white p-8 text-center text-sm text-admin-muted">
             Aún no hay grupos. Crea el primero arriba.
           </div>
         ) : (

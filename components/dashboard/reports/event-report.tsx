@@ -1,19 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { getEventReport } from "@/lib/checkin/report";
 import { formatShortDate } from "@/lib/format";
+import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
 import { ReportExportButtons } from "./report-export-buttons";
-
-const statusLabels = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  declined: "Declinado",
-} as const;
 
 function StatCard({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+    <div className="rounded-xl border border-admin-border bg-white p-5">
       <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">{label}</p>
-      <p className="mt-2 font-sans font-semibold tracking-tight text-3xl font-light text-admin-ink">{value}</p>
+      <p className="mt-2 font-semibold tracking-tight text-3xl text-admin-ink">{value}</p>
       {hint ? <p className="mt-1 text-xs text-admin-muted">{hint}</p> : null}
     </div>
   );
@@ -34,12 +29,9 @@ export async function EventReport({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
-            Reporte del evento
-          </p>
-          <h2 className="mt-1 font-sans font-semibold tracking-tight text-3xl font-light text-admin-ink">{event.title}</h2>
-        </div>
+        <p className="text-sm text-admin-muted">
+          Métricas actualizadas de confirmaciones y check-in.
+        </p>
         <ReportExportButtons eventId={event.id} />
       </div>
 
@@ -63,27 +55,27 @@ export async function EventReport({ eventId }: { eventId: string }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Check-in
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <div>
-              <p className="font-sans font-semibold tracking-tight text-2xl text-admin-ink">{metrics.full}</p>
+              <p className="font-semibold tracking-tight text-2xl text-admin-ink">{metrics.full}</p>
               <p className="text-xs text-admin-muted">completos</p>
             </div>
             <div>
-              <p className="font-sans font-semibold tracking-tight text-2xl text-admin-ink">{metrics.partial}</p>
+              <p className="font-semibold tracking-tight text-2xl text-admin-ink">{metrics.partial}</p>
               <p className="text-xs text-admin-muted">parciales</p>
             </div>
             <div>
-              <p className="font-sans font-semibold tracking-tight text-2xl text-admin-ink">{metrics.noShows}</p>
+              <p className="font-semibold tracking-tight text-2xl text-admin-ink">{metrics.noShows}</p>
               <p className="text-xs text-admin-muted">sin llegar</p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Resumen de pases
           </p>
@@ -115,67 +107,71 @@ export async function EventReport({ eventId }: { eventId: string }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white/70">
+        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
           <div className="border-b border-admin-border px-5 py-3">
             <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
               Por grupo
             </p>
           </div>
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-sage-dark">
-              <tr>
-                <th className="px-4 py-2">Grupo</th>
-                <th className="px-4 py-2">Invitados</th>
-                <th className="px-4 py-2">Confirmados</th>
-                <th className="px-4 py-2">Check-in</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byGroup.map((group) => (
-                <tr key={group.key} className="border-t border-admin-border">
-                  <td className="px-4 py-2 text-admin-ink">{group.name}</td>
-                  <td className="px-4 py-2 text-admin-muted">{group.guests}</td>
-                  <td className="px-4 py-2 text-admin-muted">{group.confirmedPasses}</td>
-                  <td className="px-4 py-2 text-admin-muted">
-                    {group.checkedGuests} · {group.checkedPasses} pases
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-sage-dark">
+                <tr>
+                  <th className="px-4 py-2">Grupo</th>
+                  <th className="px-4 py-2">Invitados</th>
+                  <th className="px-4 py-2">Confirmados</th>
+                  <th className="px-4 py-2">Check-in</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {byGroup.map((group) => (
+                  <tr key={group.key} className="border-t border-admin-border">
+                    <td className="px-4 py-2 text-admin-ink">{group.name}</td>
+                    <td className="px-4 py-2 text-admin-muted">{group.guests}</td>
+                    <td className="px-4 py-2 text-admin-muted">{group.confirmedPasses}</td>
+                    <td className="px-4 py-2 text-admin-muted">
+                      {group.checkedGuests} · {group.checkedPasses} pases
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white/70">
+        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
           <div className="border-b border-admin-border px-5 py-3">
             <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
               Por mesa
             </p>
           </div>
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-sage-dark">
-              <tr>
-                <th className="px-4 py-2">Mesa</th>
-                <th className="px-4 py-2">Invitados</th>
-                <th className="px-4 py-2">Check-in</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byTable.map((table) => (
-                <tr key={table.name} className="border-t border-admin-border">
-                  <td className="px-4 py-2 text-admin-ink">{table.name}</td>
-                  <td className="px-4 py-2 text-admin-muted">{table.guests}</td>
-                  <td className="px-4 py-2 text-admin-muted">
-                    {table.checkedGuests} · {table.checkedPasses} pases
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-sage-dark">
+                <tr>
+                  <th className="px-4 py-2">Mesa</th>
+                  <th className="px-4 py-2">Invitados</th>
+                  <th className="px-4 py-2">Check-in</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {byTable.map((table) => (
+                  <tr key={table.name} className="border-t border-admin-border">
+                    <td className="px-4 py-2 text-admin-ink">{table.name}</td>
+                    <td className="px-4 py-2 text-admin-muted">{table.guests}</td>
+                    <td className="px-4 py-2 text-admin-muted">
+                      {table.checkedGuests} · {table.checkedPasses} pases
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Sin ningún check-in
           </p>
@@ -190,7 +186,7 @@ export async function EventReport({ eventId }: { eventId: string }) {
           )}
         </div>
 
-        <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="rounded-xl border border-admin-border bg-white p-5">
           <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
             Check-in incompleto
           </p>
@@ -211,7 +207,7 @@ export async function EventReport({ eventId }: { eventId: string }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+      <div className="rounded-xl border border-admin-border bg-white p-5">
         <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
           Check-ins recientes
         </p>
@@ -232,7 +228,7 @@ export async function EventReport({ eventId }: { eventId: string }) {
         )}
       </div>
 
-      <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+      <div className="rounded-xl border border-admin-border bg-white p-5">
         <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
           Lista de invitados
         </p>
@@ -250,7 +246,9 @@ export async function EventReport({ eventId }: { eventId: string }) {
               {guests.map((guest) => (
                 <tr key={guest.id} className="border-t border-admin-border">
                   <td className="px-4 py-2 text-admin-ink">{guest.full_name}</td>
-                  <td className="px-4 py-2 text-admin-muted">{statusLabels[guest.rsvp_status]}</td>
+                  <td className="px-4 py-2">
+                    <RsvpStatusBadge status={guest.rsvp_status} />
+                  </td>
                   <td className="px-4 py-2 text-admin-muted">
                     {guest.passes_confirmed} / {guest.passes_granted}
                   </td>

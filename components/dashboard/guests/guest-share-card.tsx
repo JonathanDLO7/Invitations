@@ -63,7 +63,7 @@ export function GuestShareCard({
       : null;
 
   return (
-    <div className="space-y-3 rounded-xl border border-admin-border bg-white/70 p-5">
+    <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
       <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
         Compartir y notificar
       </p>

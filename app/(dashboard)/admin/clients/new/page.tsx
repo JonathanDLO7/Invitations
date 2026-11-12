@@ -14,7 +14,7 @@ export default async function NewClientPage() {
         description="Registra a la persona o pareja que contrata el evento."
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <ClientForm
           action={createClientAction}
           submitLabel="Crear cliente"

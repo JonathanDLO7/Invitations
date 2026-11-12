@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 import { ImportWizard } from "@/components/dashboard/guests/import-wizard";
 
 export default async function ImportGuestsPage({
@@ -35,7 +36,9 @@ export default async function ImportGuestsPage({
         }
       />
 
-      <div className="rounded-2xl border border-admin-border bg-white/70 p-6 sm:p-8">
+      <ClientEventTabs eventId={event.id} />
+
+      <div className="rounded-xl border border-admin-border bg-white p-6 sm:p-8">
         <ImportWizard eventId={event.id} basePath={`/cliente/${event.id}/guests`} />
       </div>
     </div>

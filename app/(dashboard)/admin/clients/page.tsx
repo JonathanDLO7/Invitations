@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { CalendarCheck2, CalendarDays, Plus, Search, Users } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guard";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -11,10 +13,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { KpiCard } from "@/components/dashboard/kpi-card";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { ConfirmDeleteDialog } from "@/components/dashboard/confirm-delete-dialog";
 import { deleteClientAction } from "./actions";
 
-export default async function ClientsPage() {
+function initials(value: string) {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
+export default async function ClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q: rawQuery } = await searchParams;
+  const query = (rawQuery ?? "").trim();
   const { supabase } = await requireStaff();
 
   const [{ data: clients }, { data: events }] = await Promise.all([
@@ -29,6 +48,18 @@ export default async function ClientsPage() {
   for (const event of events ?? []) {
     eventCounts.set(event.client_id, (eventCounts.get(event.client_id) ?? 0) + 1);
   }
+
+  const allClients = clients ?? [];
+  const needle = query.toLowerCase();
+  const filtered = needle
+    ? allClients.filter((client) =>
+        `${client.name} ${client.company ?? ""} ${client.email ?? ""} ${client.phone ?? ""}`
+          .toLowerCase()
+          .includes(needle),
+      )
+    : allClients;
+  const withEvents = allClients.filter((client) => (eventCounts.get(client.id) ?? 0) > 0)
+    .length;
 
   return (
     <div className="space-y-8">
@@ -46,18 +77,75 @@ export default async function ClientsPage() {
         }
       />
 
-      {(clients ?? []).length === 0 ? (
-        <div className="rounded-2xl border border-admin-border bg-white/70 p-10 text-center">
-          <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">Aún no hay clientes</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-admin-muted">
-            Crea el primer cliente para después registrar su evento e invitación.
-          </p>
-          <Button asChild className="mt-6 h-10 px-5">
-            <Link href="/admin/clients/new">Crear cliente</Link>
-          </Button>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <KpiCard
+          label="Clientes"
+          value={allClients.length}
+          hint="En el directorio"
+          icon={<Users className="h-4 w-4" />}
+        />
+        <KpiCard
+          label="Con eventos"
+          value={withEvents}
+          hint="Clientes con al menos un evento"
+          icon={<CalendarCheck2 className="h-4 w-4" />}
+        />
+        <KpiCard
+          label="Eventos"
+          value={events?.length ?? 0}
+          hint="Asociados a clientes"
+          icon={<CalendarDays className="h-4 w-4" />}
+        />
+      </div>
+
+      <form className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-white p-4">
+        <div className="min-w-52 flex-1">
+          <label htmlFor="q" className="text-[0.62rem] uppercase tracking-[0.2em] text-admin-muted">
+            Buscar
+          </label>
+          <Input
+            id="q"
+            name="q"
+            defaultValue={query}
+            placeholder="Nombre, empresa, correo o teléfono"
+            className="mt-1 h-10"
+          />
         </div>
+        <Button type="submit" variant="outline" className="h-10 px-4">
+          <Search className="h-4 w-4" />
+          Filtrar
+        </Button>
+        {query ? (
+          <Button asChild variant="ghost" className="h-10 px-4">
+            <Link href="/admin/clients">Limpiar</Link>
+          </Button>
+        ) : null}
+      </form>
+
+      {allClients.length === 0 ? (
+        <EmptyState
+          icon={<Users className="h-4 w-4" />}
+          title="Aún no hay clientes"
+          description="Crea el primer cliente para después registrar su evento e invitación."
+          action={
+            <Button asChild className="h-9 px-4">
+              <Link href="/admin/clients/new">Crear cliente</Link>
+            </Button>
+          }
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<Search className="h-4 w-4" />}
+          title="Sin resultados"
+          description={`No encontramos clientes para “${query}”.`}
+          action={
+            <Button asChild variant="outline" className="h-9 px-4">
+              <Link href="/admin/clients">Limpiar búsqueda</Link>
+            </Button>
+          }
+        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white/70">
+        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
           <Table>
             <TableHeader>
               <TableRow>
@@ -68,25 +156,34 @@ export default async function ClientsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(clients ?? []).map((client) => (
+              {filtered.map((client) => (
                 <TableRow key={client.id}>
                   <TableCell>
-                    <Link
-                      href={`/admin/clients/${client.id}`}
-                      className="font-sans font-semibold tracking-tight text-lg text-admin-ink hover:text-sage-dark"
-                    >
-                      {client.name}
-                    </Link>
-                    {client.company ? (
-                      <p className="text-xs text-admin-muted">{client.company}</p>
-                    ) : null}
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-admin-ink">
+                        {initials(client.name) || "C"}
+                      </span>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/clients/${client.id}`}
+                          className="block truncate text-sm font-semibold text-admin-ink hover:text-sage-dark"
+                        >
+                          {client.name}
+                        </Link>
+                        {client.company ? (
+                          <p className="truncate text-xs text-admin-muted">{client.company}</p>
+                        ) : null}
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="text-sm text-admin-muted">
-                    <p>{client.email ?? "Sin correo"}</p>
-                    <p>{client.phone ?? "Sin teléfono"}</p>
+                    <p className="truncate">{client.email ?? "Sin correo"}</p>
+                    <p className="truncate">{client.phone ?? "Sin teléfono"}</p>
                   </TableCell>
-                  <TableCell className="text-sm text-admin-ink">
-                    {eventCounts.get(client.id) ?? 0}
+                  <TableCell>
+                    <Badge variant="secondary" className="tabular-nums">
+                      {eventCounts.get(client.id) ?? 0}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">

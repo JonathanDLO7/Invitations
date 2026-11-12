@@ -67,10 +67,10 @@ export function ImportWizard({ eventId, basePath }: { eventId: string; basePath:
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-admin-border bg-white/70 p-5">
+      <div className="rounded-xl border border-admin-border bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">1. Sube el archivo</h2>
+            <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">1. Sube el archivo</h2>
             <p className="mt-1 text-sm text-admin-muted">
               CSV o XLSX. Columnas: nombre, email, teléfono, grupo, pases, mesa, notas.
               Máximo 1,000 filas / 2 MB.
@@ -107,9 +107,9 @@ export function ImportWizard({ eventId, basePath }: { eventId: string; basePath:
       </div>
 
       {preview.ok && preview.rows ? (
-        <div className="space-y-4 rounded-xl border border-admin-border bg-white/70 p-5">
+        <div className="space-y-4 rounded-xl border border-admin-border bg-white p-5">
           <div>
-            <h2 className="font-sans font-semibold tracking-tight text-2xl font-light text-admin-ink">2. Revisa y confirma</h2>
+            <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">2. Revisa y confirma</h2>
             <p className="mt-1 text-sm text-admin-muted">
               {preview.fileName} · {preview.rows.length} filas válidas de {preview.total}.
             </p>
