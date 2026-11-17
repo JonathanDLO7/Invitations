@@ -53,10 +53,10 @@ function ProgressBar({
 }
 
 export function AttendanceCard({ metrics }: { metrics: ReportMetrics }) {
-  const checkedPercent = percentage(metrics.checkedGuests, metrics.guests);
+  const checkedPercent = percentage(metrics.checkedPasses, metrics.granted);
 
   return (
-    <SectionCard title="Asistencia" description="Invitados y pases registrados.">
+    <SectionCard title="Asistencia" description="Pases registrados sobre pases otorgados.">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div
           className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full"
@@ -64,14 +64,16 @@ export function AttendanceCard({ metrics }: { metrics: ReportMetrics }) {
             background: `conic-gradient(var(--color-sage-dark) 0 ${checkedPercent}%, var(--color-admin-bg) ${checkedPercent}% 100%)`,
           }}
           role="img"
-          aria-label={`${checkedPercent}% de check-in`}
+          aria-label={`${checkedPercent}% de pases con check-in`}
         >
           <div className="grid h-28 w-28 place-items-center rounded-full bg-white text-center">
             <div>
               <p className="text-3xl font-semibold tracking-tight text-admin-ink tabular-nums">
                 {checkedPercent}%
               </p>
-              <p className="text-xs text-admin-muted">check-in</p>
+              <p className="text-xs text-admin-muted">
+                {metrics.checkedPasses} / {metrics.granted} pases
+              </p>
             </div>
           </div>
         </div>

@@ -16,7 +16,8 @@ export function EventReport({ report }: { report: EventReportData }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-admin-muted">
-          Actualizado ahora · {metrics.checkedGuests} de {metrics.guests} invitados con check-in
+          Actualizado ahora · {metrics.checkedPasses} de {metrics.granted} pases registrados ·{" "}
+          {metrics.checkedGuests} de {metrics.guests} invitados con check-in
         </p>
         <ReportExportButtons eventId={event.id} />
       </div>
@@ -39,8 +40,13 @@ export function EventReport({ report }: { report: EventReportData }) {
         />
         <KpiCard
           label="Check-in"
-          value={`${metrics.checkedGuests} / ${metrics.guests}`}
-          hint={`${metrics.checkedPasses} pases registrados`}
+          value={
+            <span>
+              {metrics.checkedPasses}
+              <span className="text-lg font-normal text-admin-muted"> / {metrics.granted}</span>
+            </span>
+          }
+          hint={`${metrics.checkedGuests} de ${metrics.guests} invitados con registro`}
         />
         <KpiCard
           label="Pendientes"
