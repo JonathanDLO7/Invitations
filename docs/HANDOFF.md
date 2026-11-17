@@ -1,7 +1,7 @@
 # Handoff — próxima sesión
 
 > Documento de continuidad. Leer junto con `docs/STATUS.md` y `AGENTS.md`.
-> Última actualización: 2026-11-13 (monogramas, tonos y música).
+> Última actualización: 2026-11-13 (dashboard limpio, reportes y exportación).
 
 ## Prompt listo para copiar
 
@@ -36,7 +36,7 @@ Reglas clave:
 - No hagas commit, push ni PR sin pedido explícito.
 - Al terminar actualiza `docs/STATUS.md`; si tomas una decisión arquitectónica, agrega una ADR.
 - Ejecuta `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` antes de reportar terminado.
-- En esta máquina Windows Application Control bloquea el binario nativo de rolldown que usa Vitest (`pnpm test` no arranca). `lint`, `typecheck` y `build` sí funcionan. Corre los tests en CI u otra máquina.
+- En la sesión 2026-11-13 Vitest funcionó correctamente (16 archivos, 64 tests). Si reaparece el error de binding nativo de rolldown, corre los tests en CI u otra máquina.
 ```
 
 ## Dónde nos quedamos
@@ -78,6 +78,12 @@ Reglas clave:
   - `resolveSectionTones` recalcula fondos según secciones visibles; ocultar una sección ya no deja bloques iguales seguidos.
   - Foto única, mesa de regalo única y ubicación única centradas con ancho máximo.
   - Música: `isYouTubeUrl` bloquea YouTube en editor y servidor; el botón flotante muestra “Música”/“Pausar”.
+- **Dashboard + reportes (2026-11-13)**:
+  - Shell más limpio, `SummaryStrip`, KPI/section cards y empty states rediseñados.
+  - Admin Home, clientes, eventos, invitados, check-in, detalle del evento y portal del cliente simplificados.
+  - Reportes con anillo de asistencia, distribución por tabs, pendientes/parciales, actividad y detalle colapsable.
+  - Exportación XLSX/CSV por route handler con hojas profesionalmente formateadas.
+  - `staleTimes`, `loading.tsx` por evento/reportes, feedback de navegación y `getEventReportForViewer` cacheado.
 
 ## Evento real
 
@@ -94,10 +100,16 @@ Reglas clave:
 
 ## Siguiente
 
-### Rediseño admin — QA visual
-1. Revisar en navegador desktop y móvil: dashboard, clientes, eventos, workspace con tabs, invitados, check-in y reportes.
-2. Revisar portal del cliente: lista de eventos, invitados, grupos, importación, nuevo invitado y detalle.
-3. Verificar contraste, foco de teclado y scroll de tablas/acciones en pantallas pequeñas.
+### Dashboard — QA visual
+1. Revisar en navegador desktop y móvil: Home admin, clientes, eventos, workspace con tabs, invitados, check-in, reportes y portal del cliente.
+2. Confirmar que los filtros integrados, tablas y acciones no se desbordan en móvil.
+3. Comparar navegación en dev vs `pnpm build && pnpm start`; validar skeletons, feedback de link y cache corto.
+
+### Reportes y exportación
+1. Abrir un evento real, pulsar “Exportar Excel” y verificar la descarga directa.
+2. Abrir el XLSX en Excel y Google Sheets: hojas, estilos, autofiltros, panel congelado y fechas.
+3. Probar CSV en Excel con acentos y comas.
+4. Revisar métricas duplicadas: los KPI, el anillo de asistencia y las tablas deben contar la misma historia sin repetir bloques.
 
 ### Plantilla — QA visual
 1. Probar los 3 estilos de monograma en el sello y el pie (Clásico, Botánico, Apilado) con textos cortos y largos.
@@ -155,13 +167,16 @@ pnpm db:types      # tipos de Supabase por Management API
 - Los fondos de sección se calculan con `resolveSectionTones`; no fijar `bg-*` nuevos en las secciones sin actualizar ese helper.
 - YouTube/Spotify/Apple Music no se aceptan como música de fondo; usar MP3/M4A o una URL directa de audio.
 - El botón flotante de música está abajo a la derecha y aparece al abrir el sobre; muestra “Música”/“Pausar”.
+- Reportes usa `getEventReportForViewer` con `cache()`; la exportación vive en `GET /api/events/[eventId]/reports/export?format=xlsx|csv`.
+- `next.config.ts` usa `experimental.staleTimes` (15 s dinámico). Si se requiere dato inmediato, recargar la página.
+- Los skeletons de evento/reportes están en `loading.tsx`; el feedback de navegación usa `useLinkStatus`.
 
 ## QA de la última sesión
 
-- 47 tests unitarios previos + nuevos tests de monograma, tonos de sección y detección de YouTube.
+- 64 tests unitarios (16 archivos), incluyendo monograma, tonos de sección, YouTube y exportación XLSX/CSV.
 - `pnpm lint`, `pnpm typecheck` y `pnpm build` en verde.
-- `pnpm test` no arranca en esta máquina por el binding nativo de rolldown (Application Control); correr en CI u otra máquina.
-- QA visual pendiente en navegador: monogramas, tonos al ocultar secciones, centrado y música.
+- `pnpm test` pasó en esta sesión (16 archivos, 64 tests). Si falla el binding nativo de rolldown, correr en CI u otra máquina.
+- QA visual pendiente en navegador: dashboard limpio, reportes, exportación XLSX/CSV, monogramas, tonos al ocultar secciones, centrado y música.
 
 ## No hacer
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarCheck2, CalendarDays, ChartColumn, Users } from "lucide-react";
+import { CalendarDays, ChartColumn, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { EventStatusBadge } from "@/components/dashboard/status-badge";
 
@@ -36,27 +36,19 @@ export default async function ClientEventsPage() {
   const activeCount = events.filter((event) => event.status === "active").length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Mis eventos"
         title="Eventos asignados"
         description="Aquí verás únicamente los eventos a los que tienes acceso."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <KpiCard
-          label="Eventos"
-          value={events.length}
-          hint="Asignados a tu cuenta"
-          icon={<CalendarDays className="h-4 w-4" />}
-        />
-        <KpiCard
-          label="Activos"
-          value={activeCount}
-          hint="Con invitación pública"
-          icon={<CalendarCheck2 className="h-4 w-4" />}
-        />
-      </div>
+      <SummaryStrip
+        items={[
+          { label: "Eventos", value: events.length },
+          { label: "Activos", value: activeCount },
+        ]}
+      />
 
       {events.length === 0 ? (
         <EmptyState
@@ -65,11 +57,11 @@ export default async function ClientEventsPage() {
           description="Cuando la agencia vincule tu cuenta a un evento, aparecerá aquí junto con sus invitados y confirmaciones."
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {events.map((event) => (
             <article
               key={event.id}
-              className="flex flex-col rounded-xl border border-admin-border bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+              className="flex flex-col rounded-2xl border border-admin-border/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.035)]"
             >
               <div className="flex items-center justify-between gap-3">
                 <EventStatusBadge status={event.status} />
@@ -77,7 +69,7 @@ export default async function ClientEventsPage() {
                   {formatShortDate(event.event_date, event.timezone)}
                 </span>
               </div>
-              <h2 className="mt-4 text-lg font-semibold tracking-tight text-admin-ink">
+              <h2 className="mt-3 text-lg font-semibold tracking-tight text-admin-ink">
                 {event.title}
               </h2>
               <div className="mt-5 flex flex-wrap gap-2">

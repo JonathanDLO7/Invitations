@@ -100,6 +100,7 @@ export default async function EventsPage({
                   name="q"
                   defaultValue={query}
                   placeholder="Evento, cliente o slug"
+                  aria-label="Buscar eventos"
                   className="h-10 pl-9"
                 />
               </div>

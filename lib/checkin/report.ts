@@ -1,5 +1,7 @@
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { requireEventAccess } from "@/lib/auth/guard";
 import { computeReportMetrics } from "./metrics";
 
 type DB = SupabaseClient<Database>;
@@ -125,3 +127,10 @@ export async function getEventReport(supabase: DB, eventId: string) {
     ),
   };
 }
+
+export const getEventReportForViewer = cache(async (eventId: string) => {
+  const { supabase } = await requireEventAccess(eventId);
+  return getEventReport(supabase, eventId);
+});
+
+export type EventReportData = NonNullable<Awaited<ReturnType<typeof getEventReport>>>;

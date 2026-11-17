@@ -26,6 +26,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental:
+    process.env.NODE_ENV === "production"
+      ? {
+          staleTimes: {
+            dynamic: 15,
+            static: 180,
+          },
+        }
+      : undefined,
 };
 
 export default nextConfig;

@@ -3,8 +3,8 @@
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
 **Última actualización:** 2026-11-13
-**Fase activa:** Plantilla: monogramas, tonos y música
-**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Rediseño admin listo. La plantilla incluye monogramas con 3 estilos, tonos automáticos al ocultar secciones, centrado de foto/mesa/ubicación única y música con audio directo (sin YouTube). Falta QA visual y configurar Resend.
+**Fase activa:** Rediseño del dashboard y reportes
+**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. La plantilla incluye monogramas, tonos automáticos y música directa. El dashboard admin/cliente se simplificó, reportes tiene un layout administrativo con progreso y la exportación Excel se genera por ruta con formato profesional. Falta QA visual y configurar Resend.
 
 ## Progreso por fase
 
@@ -88,7 +88,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Asignación de acceso por email desde el detalle del evento (usuario existente en Supabase Auth).
   - Rutas `/cliente/[eventId]/guests`, nuevo, detalle, grupos e importación reutilizando los mismos componentes y acciones.
   - El cliente puede gestionar invitados/grupos/importar; no accede a rutas de agencia ni a otros eventos.
-- Tests/QA: 47 unitarios; QA core 14/14, portal del cliente 12/12, notificaciones 4/4 y check-in/reportes 12/12.
+- Tests/QA: 64 unitarios; QA core 14/14, portal del cliente 12/12, notificaciones 4/4 y check-in/reportes 12/12.
 - Fase 5 (notificaciones, en curso):
   - Token cifrado en DB (`token_encrypted`, AES-256-GCM) para reenviar el mismo link sin guardarlo en claro.
   - Tabla `notifications` con canal, tipo, estado, idempotencia, error y auditoría.
@@ -142,13 +142,21 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - `isYouTubeUrl` bloquea links de YouTube en el editor y en el servidor con un mensaje claro.
   - El editor recomienda Pixabay Music, Uppbeat, Free Music Archive y Chosic.
   - El control flotante ahora muestra “Música”/“Pausar” y un aviso si el audio falla.
+- Rediseño de dashboard y reportes (2026-11-13):
+  - Shell más limpio: topbar sin duplicar rol/nombre, sidebar con estado activo sutil y feedback de navegación (`useLinkStatus`).
+  - Componentes compartidos: `SummaryStrip`, `KpiCard` más ligero, `SectionCard`, `PageHeader` y `EmptyState` con menos ruido visual.
+  - Admin Home, clientes, eventos, invitados, check-in, detalle del evento y portal del cliente simplificados; filtros integrados en la tabla.
+  - Reportes: KPIs, anillo de asistencia, distribución por grupo/mesa con tabs, pendientes/parciales, actividad reciente y detalle de invitados colapsable.
+  - Exportación XLSX por `GET /api/events/[eventId]/reports/export` con hojas Resumen, Invitados, Check-ins, Por grupo, Por mesa y Atención; estilos, filtros, panel congelado y anchos.
+  - Exportación CSV sin base64 en el cliente y descarga directa.
+  - Rendimiento: `staleTimes` (15 s dinámico/180 s estático), `loading.tsx` del evento y reportes, deduplicación de reportes y consultas paralelas.
 
 ## Siguiente
 
-1. QA visual en navegador (desktop/móvil) de dashboard, listas, workspace, check-in y portal del cliente.
-2. QA de plantilla: 3 estilos de monograma en sobre y pie, tonos al ocultar secciones y centrado de foto/mesa/ubicación única.
-3. Probar en el evento real: música (subida y URL directa), reproducción al abrir el sobre, rechazo de YouTube, enlaces de Maps y copy para XV.
-4. Extender la búsqueda live a la lista de invitados si hace falta (hoy el listado mantiene filtros server-side).
+1. QA visual en navegador (desktop/móvil) del nuevo dashboard, reportes, check-in y portal del cliente.
+2. Probar la exportación Excel desde un evento real: abrir en Excel/Google Sheets y revisar hojas, filtros y estilos.
+3. Comparar navegación en `pnpm dev` vs `pnpm build && pnpm start`; confirmar skeletons y cache corto.
+4. QA de plantilla: monogramas, tonos al ocultar secciones, centrado de únicos y música.
 5. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
 6. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
 7. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
@@ -174,9 +182,13 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 - `couple.monogramStyle` (`classic`, `botanical`, `stacked`) define el monograma del sello y del pie; `classic` es el default para configuraciones anteriores.
 - Los fondos de las secciones se calculan con `resolveSectionTones` a partir de las secciones visibles; no volver a fijar `bg-*` en cada sección sin actualizar el helper.
 - Las ubicaciones siguen en columnas de `events`; la tarjeta de Plantilla y Editar evento escriben la misma fuente.
+- El dashboard usa `staleTimes` con 15 s para navegación dinámica; si se necesita dato inmediato, recargar o volver a entrar.
+- La exportación XLSX/CSV vive en `GET /api/events/[eventId]/reports/export?format=` y no usa server actions ni base64 en el cliente.
+- Reportes reutiliza `getEventReportForViewer` con `cache()` para evitar consultas duplicadas en la misma petición.
+- `loading.tsx` del evento y de reportes proveen skeletons; las rutas hijas del cliente usan el loading del grupo.
 - La plantilla interna sigue siendo `wedding-classic` por compatibilidad, pero la UI la llama **Clásica** y el copy se adapta con `getEventCopy(event_type)`.
 - El sello del sobre usa `Pinyon Script` (`--font-seal`), además de Cormorant Garamond y Great Vibes.
-- **Nota del entorno (2026-11-13):** Windows Application Control bloquea el binario nativo `@rolldown/binding-win32-arm64-msvc` que usa Vitest; `pnpm test` no arranca en esta máquina. `lint`, `typecheck` y `build` sí pasan. Probar en CI u otra máquina.
+- **Nota del entorno (2026-11-13):** `pnpm test` pasó con 16 archivos y 64 tests. Si reaparece el error del binding nativo de rolldown, correr los tests en CI u otra máquina.
 - shadcn/ui se inicializó con preset `nova` y base Radix; los tokens de color y fuentes se ajustaron al diseño del proyecto.
 - Los colores personalizados viven en un bloque `@theme` (no inline) para que las utilidades usen `var(--color-*)` y se puedan sobreescribir por evento con variables CSS con alcance.
 - El sobre usa transformaciones 3D y variables de la paleta; no agrega dependencias.
@@ -212,5 +224,6 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-11-12 | Fase 6 | Check-in QR con parciales, undo, reportes admin/cliente y export CSV/XLSX. |
 | 2026-11-13 | Plantilla + música | Copy por tipo de evento, ubicaciones/mapas en Plantilla, música de fondo y sello Pinyon Script. |
 | 2026-11-13 | Monogramas + tonos | 3 estilos de monograma, tonos automáticos al ocultar secciones, centrado de únicos y guard anti-YouTube. |
+| 2026-11-13 | Dashboard + reportes | Shell limpio, páginas simplificadas, dashboard de reportes, export XLSX/CSV profesional y mejoras de navegación. |
 | 2026-11-10 | Supabase base | CLI + config, clientes de Supabase y migraciones de esquema/RLS listas para `db push`. |
 | 2026-11-10 | Auth + dashboard | Proxy de sesión, login, layout y páginas por rol; push pendiente de DB password. |

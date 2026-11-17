@@ -21,10 +21,19 @@ export function formatTime(iso: string, timezone: string) {
   }).format(new Date(iso));
 }
 
-export function formatShortDate(iso: string, timezone: string) {  return new Intl.DateTimeFormat("es-MX", {
+export function formatShortDate(iso: string, timezone: string) {
+  return new Intl.DateTimeFormat("es-MX", {
     day: "2-digit",
     month: "long",
     year: "numeric",
+    timeZone: timezone,
+  }).format(new Date(iso));
+}
+
+export function formatDateTime(iso: string, timezone: string) {
+  return new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
     timeZone: timezone,
   }).format(new Date(iso));
 }

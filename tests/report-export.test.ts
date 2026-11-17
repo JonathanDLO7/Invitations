@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import ExcelJS from "exceljs";
 import {
   buildReportCsv,
   buildReportXlsx,
@@ -44,10 +45,21 @@ describe("report export", () => {
     expect(decoded).toContain("Confirmado");
   });
 
-  it("genera XLSX válido con dos hojas", async () => {
+  it("genera XLSX válido con hojas de resumen, invitados y check-ins", async () => {
     const file = await buildReportXlsx(report);
     expect(file.filename).toBe("reporte-boda-qa.xlsx");
     const buffer = Buffer.from(file.base64, "base64");
     expect(buffer.subarray(0, 2).toString()).toBe("PK");
+
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
+    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
+      "Resumen",
+      "Invitados",
+      "Check-ins",
+      "Por grupo",
+      "Por mesa",
+      "Atención",
+    ]);
   });
 });

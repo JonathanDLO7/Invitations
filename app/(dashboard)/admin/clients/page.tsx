@@ -107,6 +107,7 @@ export default async function ClientsPage({
                   name="q"
                   defaultValue={query}
                   placeholder="Nombre, empresa, correo o teléfono"
+                  aria-label="Buscar clientes"
                   className="h-10 pl-9"
                 />
               </div>

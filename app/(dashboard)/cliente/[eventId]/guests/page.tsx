@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus, Search, Ticket, Upload, Users } from "lucide-react";
+import { Plus, Search, Upload, Users } from "lucide-react";
 import { requireEventAccess } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
 import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
@@ -82,7 +82,7 @@ export default async function GuestsPage({
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Invitados"
         title={event.title}
@@ -116,81 +116,60 @@ export default async function GuestsPage({
 
       <ClientEventTabs eventId={event.id} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <KpiCard
-          label="Invitados"
-          value={allGuests.length}
-          hint="Personas y familias registradas"
-          icon={<Users className="h-4 w-4" />}
-        />
-        <KpiCard
-          label="Pases"
-          value={
-            <span>
-              {totals.confirmed}
-              <span className="text-lg font-normal text-admin-muted"> / {totals.granted}</span>
-            </span>
-          }
-          hint="Confirmados / otorgados"
-          icon={<Ticket className="h-4 w-4" />}
-        />
-        <KpiCard
-          label="Pendientes"
-          value={totals.pending}
-          hint="Sin confirmar asistencia"
-          icon={<Users className="h-4 w-4" />}
-        />
-      </div>
+      <SummaryStrip
+        items={[
+          { label: "Invitados", value: allGuests.length },
+          {
+            label: "Pases",
+            value: (
+              <span>
+                {totals.confirmed}
+                <span className="text-sm font-normal text-admin-muted"> / {totals.granted}</span>
+              </span>
+            ),
+          },
+          { label: "Pendientes", value: totals.pending },
+        ]}
+      />
 
-      <form className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-white p-4">
+      <form className="flex flex-wrap items-center gap-2 rounded-2xl border border-admin-border/80 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="min-w-52 flex-1">
-          <label htmlFor="q" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
-            Buscar
-          </label>
           <Input
             id="q"
             name="q"
             defaultValue={filters.q ?? ""}
-            placeholder="Nombre, correo o teléfono"
-            className="mt-1 h-10"
+            placeholder="Buscar por nombre, correo o teléfono"
+            aria-label="Buscar invitados"
+            className="h-10"
           />
         </div>
-        <div>
-          <label htmlFor="group" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
-            Grupo
-          </label>
-          <select
-            id="group"
-            name="group"
-            defaultValue={groupId}
-            className="mt-1 h-10 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
-          >
-            <option value="">Todos</option>
-            {(groups ?? []).map((group) => (
-              <option key={group.id} value={group.id}>
-                {group.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="status" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
-            Estado
-          </label>
-          <select
-            id="status"
-            name="status"
-            defaultValue={status}
-            className="mt-1 h-10 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
-          >
-            <option value="">Todos</option>
-            <option value="pending">Pendiente</option>
-            <option value="confirmed">Confirmado</option>
-            <option value="declined">Declinado</option>
-          </select>
-        </div>
+        <select
+          id="group"
+          name="group"
+          defaultValue={groupId}
+          aria-label="Filtrar por grupo"
+          className="h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none"
+        >
+          <option value="">Todos los grupos</option>
+          {(groups ?? []).map((group) => (
+            <option key={group.id} value={group.id}>
+              {group.name}
+            </option>
+          ))}
+        </select>
+        <select
+          id="status"
+          name="status"
+          defaultValue={status}
+          aria-label="Filtrar por estado"
+          className="h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none"
+        >
+          <option value="">Todos los estados</option>
+          <option value="pending">Pendiente</option>
+          <option value="confirmed">Confirmado</option>
+          <option value="declined">Declinado</option>
+        </select>
         <Button type="submit" variant="outline" className="h-10 px-4">
-          <Search className="h-4 w-4" />
           Filtrar
         </Button>
         {q || status || groupId ? (

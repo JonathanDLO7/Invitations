@@ -10,6 +10,7 @@ import { LiveGuestSearch } from "@/components/dashboard/checkin/live-guest-searc
 import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { QrScanner } from "@/components/dashboard/checkin/qr-scanner";
 import { CheckinForm } from "@/components/dashboard/checkin/checkin-form";
@@ -26,27 +27,33 @@ export default async function CheckinPage({
   const filters = await searchParams;
   const { supabase } = await requireStaff();
 
-  const { data: event } = await supabase
-    .from("events")
-    .select("id, title, event_date, timezone")
-    .eq("id", eventId)
-    .maybeSingle();
+  const [{ data: event }, { data: groups }, { data: guestStats }, { data: recent }] =
+    await Promise.all([
+      supabase
+        .from("events")
+        .select("id, title, event_date, timezone")
+        .eq("id", eventId)
+        .maybeSingle(),
+      supabase
+        .from("guest_groups")
+        .select("id, name")
+        .eq("event_id", eventId)
+        .order("name", { ascending: true }),
+      supabase
+        .from("guests")
+        .select("passes_granted, passes_confirmed, rsvp_status, checked_in_passes")
+        .eq("event_id", eventId),
+      supabase
+        .from("checkins")
+        .select("id, guest_id, passes, method, created_at")
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ]);
 
   if (!event) {
     notFound();
   }
-
-  const [{ data: groups }, { data: guestStats }] = await Promise.all([
-    supabase
-      .from("guest_groups")
-      .select("id, name")
-      .eq("event_id", eventId)
-      .order("name", { ascending: true }),
-    supabase
-      .from("guests")
-      .select("passes_granted, passes_confirmed, rsvp_status, checked_in_passes")
-      .eq("event_id", eventId),
-  ]);
 
   const groupNames = new Map((groups ?? []).map((group) => [group.id, group.name]));
 
@@ -110,13 +117,6 @@ export default async function CheckinPage({
     checkins = data ?? [];
   }
 
-  const { data: recent } = await supabase
-    .from("checkins")
-    .select("id, guest_id, passes, method, created_at")
-    .eq("event_id", eventId)
-    .order("created_at", { ascending: false })
-    .limit(10);
-
   const recentGuestIds = [...new Set((recent ?? []).map((row) => row.guest_id))];
   const recentProfiles = recentGuestIds.length
     ? (
@@ -138,7 +138,7 @@ export default async function CheckinPage({
   const defaultPasses = Math.max(Math.min(unconfirmedRemaining || 1, remaining), 1);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Check-in"
         title={event.title}
@@ -158,16 +158,16 @@ export default async function CheckinPage({
       <EventTabs eventId={event.id} />
 
       <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
-          <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
+        <div className="space-y-3 rounded-2xl border border-admin-border/80 bg-white p-5">
+          <p className="flex items-center gap-2 text-xs font-medium text-sage-dark">
             <QrCode className="h-3.5 w-3.5" />
             Escanear QR
           </p>
           <QrScanner eventId={event.id} />
         </div>
 
-        <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
-          <p className="flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
+        <div className="space-y-3 rounded-2xl border border-admin-border/80 bg-white p-5">
+          <p className="flex items-center gap-2 text-xs font-medium text-sage-dark">
             <Search className="h-3.5 w-3.5" />
             Búsqueda de invitados
           </p>
@@ -274,29 +274,30 @@ export default async function CheckinPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-admin-border bg-white p-4">
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Con check-in</p>
-          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">{stats.checkedGuests}</p>
-        </div>
-        <div className="rounded-xl border border-admin-border bg-white p-4">
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Pases registrados</p>
-          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">
-            {stats.checkedPasses}
-            <span className="text-base text-admin-muted"> / {stats.granted}</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-admin-border bg-white p-4">
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Completos / parciales</p>
-          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">
-            {stats.full} <span className="text-base text-admin-muted">/ {stats.partial}</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-admin-border bg-white p-4">
-          <p className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">Sin ningún check-in</p>
-          <p className="mt-1 font-semibold tracking-tight text-3xl text-admin-ink">{stats.noShows}</p>
-        </div>
-      </div>
+      <SummaryStrip
+        items={[
+          { label: "Con check-in", value: stats.checkedGuests },
+          {
+            label: "Pases registrados",
+            value: (
+              <span>
+                {stats.checkedPasses}
+                <span className="text-sm font-normal text-admin-muted"> / {stats.granted}</span>
+              </span>
+            ),
+          },
+          {
+            label: "Completos / parciales",
+            value: (
+              <span>
+                {stats.full}
+                <span className="text-sm font-normal text-admin-muted"> / {stats.partial}</span>
+              </span>
+            ),
+          },
+          { label: "Sin ningún check-in", value: stats.noShows },
+        ]}
+      />
 
       <div className="rounded-xl border border-admin-border bg-white p-5">
         <p className="mb-3 flex items-center gap-2 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
