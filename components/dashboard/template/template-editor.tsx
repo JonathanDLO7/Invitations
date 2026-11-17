@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { ZodError } from "zod";
 import { Plus, Trash2 } from "lucide-react";
+import { Monogram } from "@/components/invitation/Monogram";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,15 +16,24 @@ import {
   type WeddingConfig,
 } from "@/lib/templates/wedding-classic/schema";
 import {
+  monogramStyleLabels,
+  monogramStyles,
+  resolveMonogram,
+} from "@/lib/templates/wedding-classic/monogram";
+import { isYouTubeUrl } from "@/lib/templates/music";
+import { cn } from "@/lib/utils";
+import {
   contrastRatio,
   defaultPalette,
   palettePresets,
   paletteRoles,
+  paletteToCssVars,
   palettesEqual,
   type Palette,
 } from "@/lib/templates/wedding-classic/palette";
 import { initialActionState, type ActionState } from "@/lib/validation/common";
 import { FormField } from "../form-field";
+import { AudioUploader } from "./audio-uploader";
 import { ImageUploader } from "./image-uploader";
 
 type TemplateEditorProps = {
@@ -41,9 +51,10 @@ type SectionProps = {
 };
 
 const sectionIds: Record<string, string> = {
-  Pareja: "section-pareja",
+  Festejados: "section-festejados",
   Paleta: "section-paleta",
   Apertura: "section-apertura",
+  Música: "section-musica",
   Hero: "section-hero",
   Historia: "section-historia",
   Galería: "section-galeria",
@@ -55,9 +66,10 @@ const sectionIds: Record<string, string> = {
 };
 
 const sectionLinks = [
-  { label: "Pareja", id: "section-pareja" },
+  { label: "Festejados", id: "section-festejados" },
   { label: "Paleta", id: "section-paleta" },
   { label: "Apertura", id: "section-apertura" },
+  { label: "Música", id: "section-musica" },
   { label: "Hero", id: "section-hero" },
   { label: "Historia", id: "section-historia" },
   { label: "Galería", id: "section-galeria" },
@@ -69,7 +81,7 @@ const sectionLinks = [
 ];
 
 const sectionByRoot: Record<string, string> = {
-  couple: "section-pareja",
+  couple: "section-festejados",
   hero: "section-hero",
   story: "section-historia",
   gallery: "section-galeria",
@@ -79,16 +91,20 @@ const sectionByRoot: Record<string, string> = {
   rsvp: "section-rsvp",
   palette: "section-paleta",
   intro: "section-apertura",
+  music: "section-musica",
+  footer: "section-festejados",
   sections: "section-visibilidad",
 };
 
 const fieldLabels: Record<string, string> = {
-  firstName: "primer nombre",
+  firstName: "nombre principal",
   secondName: "segundo nombre",
   monogram: "monograma",
+  monogramStyle: "estilo de monograma",
   tagline: "frase",
   city: "ciudad",
   heroImageUrl: "imagen principal",
+  eyebrow: "etiqueta superior",
   title: "título",
   body: "texto",
   src: "imagen",
@@ -102,13 +118,15 @@ const fieldLabels: Record<string, string> = {
   contactPhone: "teléfono de contacto",
   prompt: "texto de apertura",
   sealText: "texto del sello",
+  closing: "cierre",
+  enabled: "activar",
 };
 
 const DEFAULT_STORY_BODY =
-  "Comparte aquí la historia de cómo se conocieron, los momentos importantes y lo que este día significa para ustedes.";
+  "Comparte aquí lo que este día significa para ti y tu familia, y los momentos que quieres recordar.";
 
 const DEFAULT_DRESS_CODE =
-  "Formal. Te pedimos evitar el blanco, reservado para la novia, y el rojo.";
+  "Formal. Revisa con los festejados los colores reservados para esta celebración.";
 
 type ConfigIssue = {
   label: string;
@@ -137,7 +155,7 @@ function describeIssues(error: ZodError): ConfigIssue[] {
     const fieldLabel = fieldLabels[field] ?? field;
     let label = fieldLabel;
 
-    if (root === "couple") label = `Pareja · ${fieldLabel}`;
+    if (root === "couple") label = `Festejados · ${fieldLabel}`;
     if (root === "hero") label = `Hero · ${fieldLabel}`;
     if (root === "story") label = `Historia · ${fieldLabel}`;
     if (root === "gallery") {
@@ -153,12 +171,14 @@ function describeIssues(error: ZodError): ConfigIssue[] {
     if (root === "rsvp") label = `RSVP · ${fieldLabel}`;
     if (root === "palette") label = `Paleta · ${field}`;
     if (root === "intro") label = `Apertura · ${fieldLabel}`;
+    if (root === "music") label = `Música · ${fieldLabel}`;
+    if (root === "footer") label = `Festejados · ${fieldLabel}`;
     if (root === "sections") label = `Visibilidad · ${field}`;
 
     return {
       label,
       message: issue.message,
-      sectionId: sectionByRoot[root] ?? "section-pareja",
+      sectionId: sectionByRoot[root] ?? "section-festejados",
     };
   });
 }
@@ -304,6 +324,14 @@ export function TemplateEditor({
     setConfig((current) => ({ ...current, intro: { ...current.intro, ...patch } }));
   }
 
+  function updateMusic(patch: Partial<WeddingConfig["music"]>) {
+    setConfig((current) => ({ ...current, music: { ...current.music, ...patch } }));
+  }
+
+  function updateFooter(patch: Partial<WeddingConfig["footer"]>) {
+    setConfig((current) => ({ ...current, footer: { ...current.footer, ...patch } }));
+  }
+
   function updateSection(key: keyof WeddingConfig["sections"], value: boolean) {
     setConfig((current) => ({
       ...current,
@@ -378,12 +406,23 @@ export function TemplateEditor({
   }
 
   const configForSave = cleanConfig(config);
+  const monogramPreview = config.couple.monogram?.trim() || resolveMonogram(config.couple);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     const result = weddingConfigSchema.safeParse(configForSave);
-    if (!result.success) {
+    const issues = result.success ? [] : describeIssues(result.error);
+
+    if (configForSave.music.enabled && isYouTubeUrl(configForSave.music.url)) {
+      issues.push({
+        label: "Música · enlace",
+        message:
+          "YouTube no se reproduce como música de fondo. Sube un MP3/M4A o usa un enlace directo de audio.",
+        sectionId: "section-musica",
+      });
+    }
+
+    if (issues.length > 0) {
       event.preventDefault();
-      const issues = describeIssues(result.error);
       setClientIssues(issues);
       const first = issues[0];
       if (first) {
@@ -467,11 +506,11 @@ export function TemplateEditor({
       </nav>
 
       <EditorSection
-        title="Pareja"
-        description="Nombres que se mostrarán en el hero y el pie de la invitación."
+        title="Festejados"
+        description="Nombres que se mostrarán en la invitación y el sobre."
       >
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField htmlFor="firstName" label="Primer nombre" required>
+          <FormField htmlFor="firstName" label="Nombre principal" required>
             <Input
               id="firstName"
               value={config.couple.firstName}
@@ -479,7 +518,7 @@ export function TemplateEditor({
               className="h-10"
             />
           </FormField>
-          <FormField htmlFor="secondName" label="Segundo nombre">
+          <FormField htmlFor="secondName" label="Segundo nombre (opcional)">
             <Input
               id="secondName"
               value={config.couple.secondName}
@@ -495,11 +534,67 @@ export function TemplateEditor({
               className="h-10"
             />
           </FormField>
+          <div className="sm:col-span-2">
+            <Label className="text-xs">Estilo del monograma</Label>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {monogramStyles.map((style) => {
+                const selected = config.couple.monogramStyle === style;
+                return (
+                  <button
+                    key={style}
+                    type="button"
+                    onClick={() => updateCouple({ monogramStyle: style })}
+                    aria-pressed={selected}
+                    className={cn(
+                      "flex flex-col items-center gap-2 rounded-xl border bg-white/70 px-3 py-4 text-xs transition",
+                      selected
+                        ? "border-sage-dark ring-1 ring-sage-dark/30"
+                        : "border-admin-border hover:border-slate-300",
+                    )}
+                  >
+                    <span
+                      className="flex h-16 items-center justify-center"
+                      style={paletteToCssVars(config.palette) as React.CSSProperties}
+                    >
+                      <Monogram
+                        text={monogramPreview}
+                        monogramStyle={style}
+                        variant="footer"
+                        size="sm"
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        selected ? "font-medium text-sage-dark" : "text-admin-muted",
+                      )}
+                    >
+                      {monogramStyleLabels[style]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs text-admin-muted">
+              Se aplica al sello del sobre y al pie de la invitación.
+            </p>
+          </div>
           <FormField htmlFor="tagline" label="Frase">
             <Input
               id="tagline"
               value={config.couple.tagline}
               onChange={(event) => updateCouple({ tagline: event.target.value })}
+              className="h-10"
+            />
+          </FormField>
+          <FormField
+            htmlFor="footerClosing"
+            label="Cierre del pie"
+            hint="Ej. Con cariño, / Con gusto,"
+          >
+            <Input
+              id="footerClosing"
+              value={config.footer.closing}
+              onChange={(event) => updateFooter({ closing: event.target.value })}
               className="h-10"
             />
           </FormField>
@@ -519,7 +614,21 @@ export function TemplateEditor({
               className="h-10"
             />
           </FormField>
-          <div>
+          <FormField
+            htmlFor="eyebrow"
+            label="Etiqueta superior"
+            hint="Ej. Nuestra boda, Mis XV años, Mi cumpleaños."
+          >
+            <Input
+              id="eyebrow"
+              value={config.hero.eyebrow ?? ""}
+              onChange={(event) => updateHero({ eyebrow: event.target.value || undefined })}
+              placeholder="Nuestra celebración"
+              maxLength={48}
+              className="h-10"
+            />
+          </FormField>
+          <div className="sm:col-span-2">
             <Label className="text-xs">Imagen principal</Label>
             <div className="mt-2">
               <ImageUploader
@@ -606,7 +715,7 @@ export function TemplateEditor({
             <FormField
               htmlFor="introSeal"
               label="Texto del sello"
-              hint="Si lo dejas vacío se usa el monograma de la pareja."
+              hint="Si lo dejas vacío se usa el monograma de los festejados."
             >
               <Input
                 id="introSeal"
@@ -630,8 +739,114 @@ export function TemplateEditor({
       </EditorSection>
 
       <EditorSection
+        title="Música"
+        description="Música de fondo para la invitación. Se reproduce al abrir el sobre o con el botón flotante."
+        toggle={
+          <Toggle
+            id="music-enabled"
+            label="Activar"
+            checked={config.music.enabled}
+            onChange={(checked) => updateMusic({ enabled: checked })}
+          />
+        }
+      >
+        {config.music.enabled ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <AudioUploader
+                eventId={eventId}
+                value={config.music.url ?? ""}
+                onChange={(url) =>
+                  updateMusic({ url: url || undefined, enabled: url ? true : false })
+                }
+              />
+            </div>
+            <FormField
+              htmlFor="musicUrl"
+              label="Enlace directo (opcional)"
+              hint="También puedes pegar un enlace https a un MP3/M4A."
+              className="sm:col-span-2"
+            >
+              <Input
+                id="musicUrl"
+                type="url"
+                value={config.music.url ?? ""}
+                onChange={(event) =>
+                  updateMusic({
+                    url: event.target.value || undefined,
+                    enabled: Boolean(event.target.value),
+                  })
+                }
+                placeholder="https://.../cancion.mp3"
+                className="h-10"
+              />
+            </FormField>
+            {isYouTubeUrl(config.music.url) ? (
+              <p className="text-xs text-destructive sm:col-span-2">
+                Los enlaces de YouTube no se reproducen como audio de fondo. Usa un MP3/M4A o un
+                enlace directo de audio.
+              </p>
+            ) : null}
+            <p className="text-xs text-admin-muted-foreground sm:col-span-2">
+              YouTube, Spotify y Apple Music no se pueden usar. Opciones de música libre:{" "}
+              <a
+                href="https://pixabay.com/music/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Pixabay Music
+              </a>
+              ,{" "}
+              <a
+                href="https://uppbeat.io/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Uppbeat
+              </a>
+              ,{" "}
+              <a
+                href="https://freemusicarchive.org/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Free Music Archive
+              </a>{" "}
+              y{" "}
+              <a
+                href="https://chosic.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Chosic
+              </a>
+              .
+            </p>
+            <FormField htmlFor="musicTitle" label="Título (opcional)" className="sm:col-span-2">
+              <Input
+                id="musicTitle"
+                value={config.music.title ?? ""}
+                onChange={(event) => updateMusic({ title: event.target.value || undefined })}
+                placeholder="Ej. Nuestra canción"
+                maxLength={100}
+                className="h-10"
+              />
+            </FormField>
+          </div>
+        ) : (
+          <p className="text-sm text-admin-muted">
+            Activa la música para subir un archivo o pegar un enlace directo.
+          </p>
+        )}
+      </EditorSection>
+
+      <EditorSection
         title="Historia"
-        description="Un mensaje de la pareja o los festejados."
+        description="Un mensaje de los festejados."
         toggle={
           <Toggle
             id="section-story"
@@ -681,7 +896,7 @@ export function TemplateEditor({
 
       <EditorSection
         title="Galería"
-        description="Fotos de la pareja o del evento."
+        description="Fotos de los festejados o del evento."
         toggle={
           <Toggle
             id="section-gallery"
@@ -1026,7 +1241,7 @@ export function TemplateEditor({
               .join(", ")}
             {clientIssues.length > 2 ? "…" : ""}.{" "}
             <a
-              href={`#${clientIssues[0]?.sectionId ?? "section-pareja"}`}
+              href={`#${clientIssues[0]?.sectionId ?? "section-festejados"}`}
               className="underline underline-offset-2"
             >
               Ver detalles

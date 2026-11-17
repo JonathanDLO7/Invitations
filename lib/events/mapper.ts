@@ -1,6 +1,6 @@
 import type { Json } from "@/lib/supabase/database.types";
 import type { Database } from "@/lib/supabase/database.types";
-import type { InvitationEvent } from "@/lib/templates/types";
+import type { InvitationEvent, InvitationVenue } from "@/lib/templates/types";
 import {
   weddingConfigSchema,
   type WeddingConfig,
@@ -17,38 +17,52 @@ export function parseWeddingConfig(value: Json): WeddingConfig | null {
 export function getEventConfig(row: EventRow): WeddingConfig {
   return (
     parseWeddingConfig(row.template_config) ??
-    createDefaultWeddingConfig(row.host_names, row.ceremony_address ?? "México")
+    createDefaultWeddingConfig(
+      row.host_names,
+      row.ceremony_address ?? "México",
+      row.event_type,
+    )
   );
 }
 
+function toVenue(
+  name: string | null,
+  address: string | null,
+  mapsUrl: string | null,
+  startsAt: string | null,
+  fallbackName: string,
+): InvitationVenue | undefined {
+  if (!name && !address && !mapsUrl) return undefined;
+
+  return {
+    name: name ?? fallbackName,
+    address: address ?? "",
+    mapsUrl: mapsUrl ?? "",
+    startsAt: startsAt ?? undefined,
+  };
+}
+
 export function toInvitationEvent(row: EventRow): InvitationEvent {
-  const ceremony =
-    row.ceremony_name && row.ceremony_starts_at
-      ? {
-          name: row.ceremony_name,
-          address: row.ceremony_address ?? "",
-          mapsUrl: row.ceremony_maps_url ?? "",
-          startsAt: row.ceremony_starts_at,
-        }
-      : undefined;
-
-  const reception =
-    row.reception_name && row.reception_starts_at
-      ? {
-          name: row.reception_name,
-          address: row.reception_address ?? "",
-          mapsUrl: row.reception_maps_url ?? "",
-          startsAt: row.reception_starts_at,
-        }
-      : undefined;
-
   return {
     id: row.id,
     title: row.title,
     eventDate: row.event_date,
     timezone: row.timezone,
     rsvpDeadline: row.rsvp_deadline,
-    ceremony,
-    reception,
+    eventType: row.event_type,
+    ceremony: toVenue(
+      row.ceremony_name,
+      row.ceremony_address,
+      row.ceremony_maps_url,
+      row.ceremony_starts_at,
+      "Ceremonia",
+    ),
+    reception: toVenue(
+      row.reception_name,
+      row.reception_address,
+      row.reception_maps_url,
+      row.reception_starts_at,
+      "Festejo",
+    ),
   };
 }

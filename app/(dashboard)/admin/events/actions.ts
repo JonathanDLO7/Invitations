@@ -8,8 +8,9 @@ import { ensureUniqueSlug } from "@/lib/events/slug";
 import { isTimezone, zonedInputToIso } from "@/lib/events/dates";
 import { templateRegistry } from "@/lib/templates";
 import { createDefaultWeddingConfig } from "@/lib/templates/wedding-classic/defaults";
+import { isYouTubeUrl } from "@/lib/templates/music";
 import { formToObject, toFieldErrors, type ActionState } from "@/lib/validation/common";
-import { eventFormSchema } from "@/lib/validation/event";
+import { eventFormSchema, eventLocationsSchema } from "@/lib/validation/event";
 import { weddingConfigSchema } from "@/lib/templates/wedding-classic/schema";
 
 function buildPayload(formData: FormData) {
@@ -74,7 +75,11 @@ export async function createEventAction(
   const slug = await ensureUniqueSlug(supabase, values.host_names);
   const templateConfig =
     values.template_key === "wedding-classic"
-      ? createDefaultWeddingConfig(values.host_names, values.ceremony_address ?? "México")
+      ? createDefaultWeddingConfig(
+          values.host_names,
+          values.ceremony_address ?? "México",
+          values.event_type,
+        )
       : {};
 
   const { data, error } = await supabase
@@ -226,6 +231,17 @@ export async function saveTemplateConfigAction(
     };
   }
 
+  if (parsed.data.music.enabled && isYouTubeUrl(parsed.data.music.url)) {
+    return {
+      ok: false,
+      message:
+        "YouTube no se puede usar como música de fondo. Sube un MP3/M4A o pega un enlace directo de audio.",
+      fieldErrors: {
+        "music.url": ["Usa un enlace directo de audio, no un link de YouTube."],
+      },
+    };
+  }
+
   const { error } = await supabase
     .from("events")
     .update({ template_config: parsed.data })
@@ -241,4 +257,68 @@ export async function saveTemplateConfigAction(
   revalidatePath(`/admin/events/${eventIdResult.data}/preview`);
 
   return { ok: true, message: "Cambios guardados." };
+}
+
+export async function saveEventLocationsAction(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireStaff();
+
+  const eventIdResult = z.string().uuid().safeParse(formData.get("eventId"));
+  if (!eventIdResult.success) {
+    return { ok: false, message: "Evento inválido." };
+  }
+
+  const raw = formToObject(formData);
+  const timezone = raw.timezone ?? "";
+
+  if (!isTimezone(timezone)) {
+    return { ok: false, message: "Selecciona una zona horaria válida." };
+  }
+
+  const values = {
+    ...raw,
+    ceremony_starts_at: raw.ceremony_starts_at
+      ? zonedInputToIso(raw.ceremony_starts_at, timezone) ?? ""
+      : "",
+    reception_starts_at: raw.reception_starts_at
+      ? zonedInputToIso(raw.reception_starts_at, timezone) ?? ""
+      : "",
+  };
+
+  const parsed = eventLocationsSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Revisa los campos marcados.",
+      fieldErrors: toFieldErrors(parsed.error),
+    };
+  }
+
+  const data = parsed.data;
+  const { error } = await supabase
+    .from("events")
+    .update({
+      ceremony_name: data.ceremony_name ?? null,
+      ceremony_address: data.ceremony_address ?? null,
+      ceremony_maps_url: data.ceremony_maps_url ?? null,
+      ceremony_starts_at: data.ceremony_starts_at ?? null,
+      reception_name: data.reception_name ?? null,
+      reception_address: data.reception_address ?? null,
+      reception_maps_url: data.reception_maps_url ?? null,
+      reception_starts_at: data.reception_starts_at ?? null,
+    })
+    .eq("id", eventIdResult.data);
+
+  if (error) {
+    return { ok: false, message: `No se pudieron guardar las ubicaciones: ${error.message}` };
+  }
+
+  revalidatePath("/admin/events");
+  revalidatePath(`/admin/events/${eventIdResult.data}`);
+  revalidatePath(`/admin/events/${eventIdResult.data}/template`);
+  revalidatePath(`/admin/events/${eventIdResult.data}/preview`);
+
+  return { ok: true, message: "Ubicaciones guardadas." };
 }

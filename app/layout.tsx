@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Great_Vibes, Inter } from "next/font/google";
+import { Cormorant_Garamond, Great_Vibes, Inter, Pinyon_Script } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,6 +19,12 @@ const greatVibes = Great_Vibes({
   weight: "400",
 });
 
+const pinyonScript = Pinyon_Script({
+  variable: "--font-pinyon-script",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Invitaciones",
@@ -31,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${cormorant.variable} ${greatVibes.variable} h-full antialiased`}
+      className={`${inter.variable} ${cormorant.variable} ${greatVibes.variable} ${pinyonScript.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-ivory font-sans text-ink">{children}</body>
     </html>

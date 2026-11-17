@@ -1,3 +1,5 @@
+import type { InvitationEventType } from "@/lib/templates/event-copy";
+
 export type RsvpStatus = "pending" | "confirmed" | "declined";
 
 export type InvitationGuest = {
@@ -12,7 +14,7 @@ export type InvitationVenue = {
   name: string;
   address: string;
   mapsUrl: string;
-  startsAt: string;
+  startsAt?: string;
 };
 
 export type InvitationEvent = {
@@ -21,6 +23,7 @@ export type InvitationEvent = {
   eventDate: string;
   timezone: string;
   rsvpDeadline: string;
+  eventType?: InvitationEventType;
   ceremony?: InvitationVenue;
   reception?: InvitationVenue;
 };

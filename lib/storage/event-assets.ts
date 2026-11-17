@@ -3,30 +3,40 @@
 import { createClient } from "@/lib/supabase/client";
 
 const BUCKET = "event-assets";
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_AUDIO_TYPES = [
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/ogg",
+  "audio/wav",
+  "audio/x-wav",
+];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 
 export function validateImageFile(file: File): string | null {
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     return "Formato no válido. Usa JPG, PNG o WebP.";
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > MAX_IMAGE_BYTES) {
     return "La imagen supera los 5 MB.";
   }
   return null;
 }
 
-export async function uploadEventImage(
-  file: File,
-  eventId: string,
-  kind: "hero" | "gallery",
-) {
-  const validationError = validateImageFile(file);
-  if (validationError) {
-    throw new Error(validationError);
+export function validateAudioFile(file: File): string | null {
+  if (!ALLOWED_AUDIO_TYPES.includes(file.type)) {
+    return "Formato no válido. Usa MP3, M4A, OGG o WAV.";
   }
+  if (file.size > MAX_AUDIO_BYTES) {
+    return "El audio supera los 15 MB.";
+  }
+  return null;
+}
 
-  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+async function uploadEventAsset(file: File, eventId: string, kind: string) {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "bin";
   const path = `events/${eventId}/${kind}/${crypto.randomUUID()}.${extension}`;
 
   const supabase = createClient();
@@ -44,7 +54,29 @@ export async function uploadEventImage(
   return { path, url: data.publicUrl };
 }
 
-export async function deleteEventImageByUrl(url: string) {
+export async function uploadEventImage(
+  file: File,
+  eventId: string,
+  kind: "hero" | "gallery",
+) {
+  const validationError = validateImageFile(file);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+
+  return uploadEventAsset(file, eventId, kind);
+}
+
+export async function uploadEventAudio(file: File, eventId: string) {
+  const validationError = validateAudioFile(file);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+
+  return uploadEventAsset(file, eventId, "music");
+}
+
+export async function deleteEventAssetByUrl(url: string) {
   const marker = `/storage/v1/object/public/${BUCKET}/`;
   const index = url.indexOf(marker);
   if (index === -1) return;
@@ -54,6 +86,9 @@ export async function deleteEventImageByUrl(url: string) {
   await supabase.storage.from(BUCKET).remove([path]);
 }
 
-export function isManagedImageUrl(url: string) {
+export function isManagedAssetUrl(url: string) {
   return url.includes(`/storage/v1/object/public/${BUCKET}/`);
 }
+
+export const deleteEventImageByUrl = deleteEventAssetByUrl;
+export const isManagedImageUrl = isManagedAssetUrl;

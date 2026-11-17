@@ -1,30 +1,38 @@
 import { CalendarClock, Church, MapPin, PartyPopper } from "lucide-react";
 import { formatTime } from "@/lib/format";
 import type { InvitationEvent, InvitationVenue } from "@/lib/templates/types";
+import { getEventCopy } from "@/lib/templates/event-copy";
+import {
+  sectionToneClass,
+  type SectionTone,
+} from "@/lib/templates/wedding-classic/section-tones";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "../SectionHeading";
 
 type VenueKind = "ceremony" | "reception";
 
-const venueMeta = {
-  ceremony: { label: "Ceremonia", Icon: Church },
-  reception: { label: "Festejo", Icon: PartyPopper },
-} as const;
-
 function VenueCard({
-  kind,
+  label,
+  Icon,
   venue,
   timezone,
+  className,
 }: {
-  kind: VenueKind;
+  label: string;
+  Icon: typeof MapPin;
   venue: InvitationVenue;
   timezone: string;
+  className?: string;
 }) {
-  const { label, Icon } = venueMeta[kind];
   const hasMapsUrl = venue.mapsUrl.startsWith("https://");
 
   return (
-    <article className="flex flex-col rounded-[2rem] border border-gold/25 bg-ivory p-7 sm:p-8">
+    <article
+      className={cn(
+        "flex flex-col rounded-[2rem] border border-gold/25 bg-ivory p-7 sm:p-8",
+        className,
+      )}
+    >
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-gold">
         <Icon className="h-5 w-5" />
       </span>
@@ -32,17 +40,21 @@ function VenueCard({
       <p className="mt-5 text-[0.65rem] font-medium uppercase tracking-[0.32em] text-sage">
         {label}
       </p>
-      <h3 className="mt-2 font-display text-2xl font-light text-ink">{venue.name}</h3>
+      <h3 className="mt-2 font-display text-2xl font-light text-ink">{venue.name || label}</h3>
 
-      <p className="mt-3 flex items-center gap-2 text-sm text-ink">
-        <CalendarClock className="h-4 w-4 text-gold" />
-        {formatTime(venue.startsAt, timezone)} h
-      </p>
+      {venue.startsAt ? (
+        <p className="mt-3 flex items-center gap-2 text-sm text-ink">
+          <CalendarClock className="h-4 w-4 text-gold" />
+          {formatTime(venue.startsAt, timezone)} h
+        </p>
+      ) : null}
 
-      <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-taupe">
-        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-        {venue.address}
-      </p>
+      {venue.address ? (
+        <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-taupe">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+          {venue.address}
+        </p>
+      ) : null}
 
       {hasMapsUrl ? (
         <a
@@ -51,29 +63,74 @@ function VenueCard({
           rel="noopener noreferrer"
           className="mt-6 inline-flex w-fit items-center justify-center rounded-full border border-gold/50 px-6 py-2.5 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-ink transition hover:bg-gold hover:text-cream"
         >
-          Abrir en mapas
+          Abrir en Google Maps
         </a>
       ) : null}
     </article>
   );
 }
 
-export function Location({ event }: { event: InvitationEvent }) {
+export function Location({
+  event,
+  tone = "cream",
+}: {
+  event: InvitationEvent;
+  tone?: SectionTone;
+}) {
+  const copy = getEventCopy(event.eventType);
+  const ceremonyIcon = event.eventType === "wedding" || event.eventType === "quince" ? Church : MapPin;
   const venues = [
-    event.ceremony ? { kind: "ceremony" as const, venue: event.ceremony } : null,
-    event.reception ? { kind: "reception" as const, venue: event.reception } : null,
-  ].filter((entry): entry is { kind: VenueKind; venue: InvitationVenue } => entry !== null);
+    event.ceremony
+      ? {
+          kind: "ceremony" as const,
+          label: copy.ceremonyLabel,
+          Icon: ceremonyIcon,
+          venue: event.ceremony,
+        }
+      : null,
+    event.reception
+      ? {
+          kind: "reception" as const,
+          label: copy.receptionLabel,
+          Icon: PartyPopper,
+          venue: event.reception,
+        }
+      : null,
+  ].filter(
+    (
+      entry,
+    ): entry is {
+      kind: VenueKind;
+      label: string;
+      Icon: typeof MapPin;
+      venue: InvitationVenue;
+    } => entry !== null,
+  );
 
   if (venues.length === 0) return null;
 
-  return (
-    <section id="ubicacion" className="bg-cream px-6 py-24 sm:py-28">
-      <div className="mx-auto max-w-4xl">
-        <SectionHeading eyebrow="Cómo llegar" title="Ceremonia y festejo" />
+  const isSingle = venues.length === 1;
 
-        <div className={cn("mt-12 grid gap-4", venues.length > 1 && "sm:grid-cols-2")}>
-          {venues.map(({ kind, venue }) => (
-            <VenueCard key={kind} kind={kind} venue={venue} timezone={event.timezone} />
+  return (
+    <section id="ubicacion" className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}>
+      <div className="mx-auto max-w-4xl">
+        <SectionHeading eyebrow="Cómo llegar" title={copy.locationTitle} />
+
+        <div
+          className={cn(
+            "mt-12 grid gap-4",
+            isSingle ? "grid-cols-1 justify-items-center" : "sm:grid-cols-2",
+          )}
+        >
+          {venues.map(({ kind, label, Icon, venue }) => (
+            <VenueCard
+              key={kind}
+              label={label}
+              Icon={Icon}
+              venue={venue}
+              timezone={event.timezone}
+              className={isSingle ? "w-full max-w-md" : undefined}
+            />
           ))}
         </div>
       </div>

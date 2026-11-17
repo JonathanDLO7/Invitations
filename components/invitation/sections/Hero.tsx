@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { capitalize, formatEventDate } from "@/lib/format";
 import type { InvitationEvent } from "@/lib/templates/types";
+import { getEventCopy } from "@/lib/templates/event-copy";
 import type { WeddingConfig } from "@/lib/templates/wedding-classic/schema";
 import { BotanicalCorner } from "../BotanicalCorner";
 import { Ornament } from "../Ornament";
@@ -13,6 +14,7 @@ type HeroProps = {
 
 export function Hero({ event, config }: HeroProps) {
   const date = formatEventDate(event.eventDate, event.timezone);
+  const eyebrow = config.hero.eyebrow?.trim() || getEventCopy(event.eventType).eyebrow;
 
   return (
     <section className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
@@ -36,23 +38,25 @@ export function Hero({ event, config }: HeroProps) {
 
       <div className="animate-fade-up relative">
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.55em] text-sage">
-          Nuestra boda
+          {eyebrow}
         </p>
 
         <h1 className="mt-8 font-display text-[clamp(3.2rem,13vw,7.5rem)] font-light leading-[0.85] tracking-tight text-ink">
           {config.couple.firstName}
         </h1>
 
-        <div className="my-2 flex items-center justify-center gap-4">
-          <span className="h-px w-10 bg-gold/50" />
-          <span className="font-script text-4xl text-gold sm:text-5xl">&amp;</span>
-          <span className="h-px w-10 bg-gold/50" />
-        </div>
-
         {config.couple.secondName ? (
-          <h1 className="font-display text-[clamp(3.2rem,13vw,7.5rem)] font-light leading-[0.85] tracking-tight text-ink">
-            {config.couple.secondName}
-          </h1>
+          <>
+            <div className="my-2 flex items-center justify-center gap-4">
+              <span className="h-px w-10 bg-gold/50" />
+              <span className="font-script text-4xl text-gold sm:text-5xl">&amp;</span>
+              <span className="h-px w-10 bg-gold/50" />
+            </div>
+
+            <h1 className="font-display text-[clamp(3.2rem,13vw,7.5rem)] font-light leading-[0.85] tracking-tight text-ink">
+              {config.couple.secondName}
+            </h1>
+          </>
         ) : null}
 
         <Ornament className="mt-10" />

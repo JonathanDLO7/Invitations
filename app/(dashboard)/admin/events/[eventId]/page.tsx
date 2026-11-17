@@ -5,12 +5,10 @@ import {
   CalendarDays,
   ChartColumn,
   ExternalLink,
-  Images,
   MapPin,
   PartyPopper,
   QrCode,
   Settings2,
-  Users,
 } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
@@ -26,6 +24,73 @@ import { ConfirmDeleteDialog } from "@/components/dashboard/confirm-delete-dialo
 import { ClientAccessManager } from "@/components/dashboard/events/client-access-manager";
 import { deleteEventAction } from "../actions";
 
+function ActionLink({
+  href,
+  icon,
+  title,
+  description,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-3 rounded-xl border border-admin-border/70 p-3 transition hover:border-slate-300 hover:bg-slate-50/70"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-admin-bg text-sage-dark">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-admin-ink">{title}</span>
+        <span className="block truncate text-xs text-admin-muted">{description}</span>
+      </span>
+      <ArrowUpRight className="h-4 w-4 shrink-0 text-admin-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+function ProgressRow({
+  label,
+  value,
+  total,
+  hint,
+}: {
+  label: string;
+  value: number;
+  total: number;
+  hint?: string;
+}) {
+  const percent = total > 0 ? Math.min(Math.round((value / total) * 100), 100) : 0;
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-medium text-admin-ink">{label}</span>
+        <span className="text-xs text-admin-muted">
+          {value} / {total}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-admin-bg"
+      >
+        <div
+          className="h-full rounded-full bg-sage-dark"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      {hint ? <p className="mt-1 text-xs text-admin-muted">{hint}</p> : null}
+    </div>
+  );
+}
+
 export default async function EventDetailPage({
   params,
 }: {
@@ -40,20 +105,18 @@ export default async function EventDetailPage({
     notFound();
   }
 
-  const { data: client } = await supabase
-    .from("clients")
-    .select("id, name")
-    .eq("id", event.client_id)
-    .maybeSingle();
+  const [{ data: client }, { data: guestStats }, { data: members }] = await Promise.all([
+    supabase.from("clients").select("id, name").eq("id", event.client_id).maybeSingle(),
+    supabase
+      .from("guests")
+      .select("passes_granted, passes_confirmed, rsvp_status, checked_in_passes")
+      .eq("event_id", event.id),
+    supabase.from("event_members").select("user_id, role").eq("event_id", event.id),
+  ]);
 
   const config = getEventConfig(event);
   const configIsValid = parseWeddingConfig(event.template_config) !== null;
   const enabledSections = Object.values(config.sections).filter(Boolean).length;
-
-  const { data: guestStats } = await supabase
-    .from("guests")
-    .select("passes_granted, passes_confirmed, rsvp_status, checked_in_passes")
-    .eq("event_id", event.id);
 
   const guestTotals = (guestStats ?? []).reduce(
     (acc, guest) => {
@@ -77,10 +140,6 @@ export default async function EventDetailPage({
     },
   );
 
-  const { data: members } = await supabase
-    .from("event_members")
-    .select("user_id, role")
-    .eq("event_id", event.id);
   const memberIds = (members ?? []).map((member) => member.user_id);
   const memberProfiles = memberIds.length
     ? (
@@ -100,7 +159,7 @@ export default async function EventDetailPage({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Evento"
         title={event.title}
@@ -114,7 +173,7 @@ export default async function EventDetailPage({
             <Button asChild variant="outline" className="h-10 px-4">
               <Link href={`/admin/events/${event.id}/edit`}>Editar</Link>
             </Button>
-            <Button asChild variant="outline" className="h-10 px-4">
+            <Button asChild className="h-10 px-4">
               <Link href={`/admin/events/${event.id}/preview`}>
                 <ExternalLink className="h-4 w-4" />
                 Ver invitación
@@ -140,12 +199,11 @@ export default async function EventDetailPage({
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         <KpiCard
           label="Invitados"
           value={guestTotals.total}
           hint={`${guestTotals.confirmed} confirmados · ${guestTotals.pending} pendientes`}
-          icon={<Users className="h-4 w-4" />}
           href={`/admin/events/${event.id}/guests`}
         />
         <KpiCard
@@ -153,129 +211,79 @@ export default async function EventDetailPage({
           value={
             <span>
               {guestTotals.confirmedPasses}
-              <span className="text-lg font-normal text-admin-muted">
-                {" "}
-                / {guestTotals.granted}
-              </span>
+              <span className="text-lg font-normal text-admin-muted"> / {guestTotals.granted}</span>
             </span>
           }
           hint="Confirmados sobre otorgados"
-          icon={<Users className="h-4 w-4" />}
         />
         <KpiCard
           label="Check-in"
-          value={guestTotals.checkedInPasses}
-          hint={`${guestTotals.checkedInGuests} de ${guestTotals.total} invitados con registro`}
-          icon={<QrCode className="h-4 w-4" />}
+          value={`${guestTotals.checkedInGuests} / ${guestTotals.total}`}
+          hint={`${guestTotals.checkedInPasses} pases registrados`}
           href={`/admin/events/${event.id}/checkin`}
         />
-        <KpiCard
-          label="Plantilla"
-          value={enabledSections}
-          hint={`${config.gallery.length} imágenes · ${config.gifts.length} mesas`}
-          icon={<Images className="h-4 w-4" />}
-          href={`/admin/events/${event.id}/template`}
-        />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCard
-          eyebrow="Preparación"
-          title="Plantilla"
-          action={
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/admin/events/${event.id}/template`}>
-                <Settings2 className="h-3.5 w-3.5" />
-                Configurar
-              </Link>
-            </Button>
-          }
-        >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-admin-muted">
-            <span>
-              <span className="font-semibold text-admin-ink">{enabledSections}</span> secciones
-              activas
-            </span>
-            <span>{config.gallery.length} imágenes</span>
-            <span>{config.gifts.length} mesas de regalos</span>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-admin-muted">
-            La vista previa usa la configuración actual, aunque el evento esté en borrador.
-          </p>
-        </SectionCard>
-
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
         <SectionCard
           eyebrow="Invitados"
-          title={`${guestTotals.total} ${
-            guestTotals.total === 1 ? "invitado registrado" : "invitados registrados"
-          }`}
+          title="Resumen de asistencia"
           action={
             <Button asChild variant="outline" size="sm">
-              <Link href={`/admin/events/${event.id}/guests`}>
-                <Users className="h-3.5 w-3.5" />
-                Gestionar
-              </Link>
+              <Link href={`/admin/events/${event.id}/guests`}>Gestionar</Link>
             </Button>
           }
         >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-admin-muted">
-            <span>
-              <span className="font-semibold text-admin-ink">{guestTotals.confirmed}</span>{" "}
-              confirmados
-            </span>
-            <span>
-              <span className="font-semibold text-admin-ink">{guestTotals.pending}</span> pendientes
-            </span>
-            <span>
-              <span className="font-semibold text-admin-ink">
-                {guestTotals.checkedInPasses}
-              </span>{" "}
-              pases con check-in
-            </span>
+          <div className="space-y-4">
+            <ProgressRow
+              label="Confirmados"
+              value={guestTotals.confirmed}
+              total={guestTotals.total}
+              hint={`${guestTotals.confirmedPasses} pases confirmados`}
+            />
+            <ProgressRow
+              label="Check-in"
+              value={guestTotals.checkedInGuests}
+              total={guestTotals.total}
+              hint={`${guestTotals.checkedInPasses} pases registrados`}
+            />
+            <ProgressRow
+              label="Pendientes"
+              value={guestTotals.pending}
+              total={guestTotals.total}
+              hint="Sin confirmar asistencia"
+            />
+            {event.status !== "active" ? (
+              <p className="text-xs text-amber-700">
+                Activa el evento para que los links públicos funcionen.
+              </p>
+            ) : null}
           </div>
-          {event.status !== "active" ? (
-            <p className="mt-3 text-xs text-amber-700">
-              Activa el evento para que los links públicos funcionen.
-            </p>
-          ) : null}
+        </SectionCard>
+
+        <SectionCard eyebrow="Preparación" title="Acciones rápidas">
+          <div className="space-y-2">
+            <ActionLink
+              href={`/admin/events/${event.id}/template`}
+              icon={<Settings2 className="h-4 w-4" />}
+              title="Plantilla"
+              description={`${enabledSections} secciones · ${config.gallery.length} imágenes · ${config.gifts.length} mesas`}
+            />
+            <ActionLink
+              href={`/admin/events/${event.id}/checkin`}
+              icon={<QrCode className="h-4 w-4" />}
+              title="Check-in"
+              description={`${guestTotals.checkedInPasses} pases registrados`}
+            />
+            <ActionLink
+              href={`/admin/events/${event.id}/reports`}
+              icon={<ChartColumn className="h-4 w-4" />}
+              title="Reportes"
+              description="Confirmaciones, check-in y exportación"
+            />
+          </div>
         </SectionCard>
       </div>
-
-      <SectionCard eyebrow="Operación" title="Check-in y reportes">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link
-            href={`/admin/events/${event.id}/checkin`}
-            className="group flex items-center justify-between gap-4 rounded-lg border border-admin-border p-4 transition hover:border-slate-300 hover:bg-slate-50"
-          >
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-admin-ink">
-                <QrCode className="h-4 w-4 text-admin-accent" />
-                Check-in
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-admin-muted">
-                Escanea QR o busca invitados y registra pases parciales.
-              </p>
-            </div>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-admin-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-
-          <Link
-            href={`/admin/events/${event.id}/reports`}
-            className="group flex items-center justify-between gap-4 rounded-lg border border-admin-border p-4 transition hover:border-slate-300 hover:bg-slate-50"
-          >
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-admin-ink">
-                <ChartColumn className="h-4 w-4 text-admin-accent" />
-                Reportes
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-admin-muted">
-                Confirmaciones, check-in y exportación CSV/XLSX.
-              </p>
-            </div>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-admin-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </SectionCard>
 
       <div className="grid gap-4 md:grid-cols-2">
         <SectionCard eyebrow="Logística" title="Ceremonia">
@@ -307,13 +315,23 @@ export default async function EventDetailPage({
         </SectionCard>
       </div>
 
-      <SectionCard
-        eyebrow="Acceso del cliente"
-        title="Usuarios con acceso al evento"
-        description="El cliente debe existir en Supabase Auth. Aquí solo se vincula a este evento."
-      >
-        <ClientAccessManager eventId={event.id} members={accessMembers} />
-      </SectionCard>
+      <details className="group overflow-hidden rounded-2xl border border-admin-border/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.035)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50/70">
+          <div>
+            <p className="text-xs font-medium text-sage-dark">Acceso del cliente</p>
+            <p className="mt-0.5 text-sm font-semibold text-admin-ink">
+              Usuarios con acceso al evento
+            </p>
+          </div>
+          <span className="text-xs font-medium text-admin-muted group-open:hidden">Ver</span>
+          <span className="hidden text-xs font-medium text-admin-muted group-open:inline">
+            Ocultar
+          </span>
+        </summary>
+        <div className="border-t border-admin-border/70 p-5">
+          <ClientAccessManager eventId={event.id} members={accessMembers} />
+        </div>
+      </details>
     </div>
   );
 }

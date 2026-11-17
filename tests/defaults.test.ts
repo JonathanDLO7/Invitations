@@ -24,8 +24,20 @@ describe("createDefaultWeddingConfig", () => {
     expect(config.couple.firstName).toBe("Jonathan");
     expect(config.couple.secondName).toBe("Xitlalic");
     expect(config.couple.monogram).toBe("J & X");
+    expect(config.couple.monogramStyle).toBe("classic");
     expect(config.hero.city).toBe("Cd. Juárez");
+    expect(config.hero.eyebrow).toBe("Nuestra boda");
     expect(config.sections.rsvp).toBe(true);
     expect(config.gallery).toEqual([]);
+  });
+
+  it("adapta el texto para XV años y un solo festejado", () => {
+    const config = createDefaultWeddingConfig("Xitlalic", "Cd. Juárez", "quince");
+    expect(config.couple.firstName).toBe("Xitlalic");
+    expect(config.couple.secondName).toBe("");
+    expect(config.couple.monogram).toBe("X");
+    expect(config.couple.monogramStyle).toBe("classic");
+    expect(config.hero.eyebrow).toBe("Mis XV años");
+    expect(config.couple.tagline).toBe("¡Celebremos mis XV!");
   });
 });

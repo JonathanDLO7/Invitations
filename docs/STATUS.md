@@ -2,9 +2,9 @@
 
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
-**Última actualización:** 2026-11-11
-**Fase activa:** Rediseño del panel admin + búsqueda live de invitados
-**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Check-in QR, reportes y export CSV/XLSX funcionando. Rediseño admin con shell, dashboard, listas, workspace del evento y portal del cliente; falta QA visual/responsive.
+**Última actualización:** 2026-11-13
+**Fase activa:** Plantilla: monogramas, tonos y música
+**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. Rediseño admin listo. La plantilla incluye monogramas con 3 estilos, tonos automáticos al ocultar secciones, centrado de foto/mesa/ubicación única y música con audio directo (sin YouTube). Falta QA visual y configurar Resend.
 
 ## Progreso por fase
 
@@ -120,15 +120,39 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Componente `LiveGuestSearch` con debounce de 280 ms, usado en check-in; navega al invitado o al formulario de registro.
 - Escáner QR mejorado:
   - Selector de cámara, resolución ideal 1280×720, subida de imagen (`decodeFromImageUrl`) y mensajes de error claros.
+- Plantilla genérica y música (2026-11-13):
+  - Copy por tipo de evento: boda, XV, cumpleaños, corporativo y otros; el hero y el sobre usan `hero.eyebrow` editable.
+  - Un solo festejado ya no muestra “&”; el cierre del pie es configurable.
+  - Plantilla visible renombrada a **Clásica** para bodas, XV y celebraciones.
+  - Música de fondo en `template_config.music` con subida a Storage (MP3/M4A/OGG/WAV, 15 MB) o URL https; inicia al abrir el sobre y tiene botón flotante.
+  - Bucket `event-assets` ampliado a audio; `get_invitation_by_token` devuelve `event_type`.
+  - Nuevo sello del sobre con fuente Pinyon Script.
+- Ubicaciones desde Plantilla:
+  - Tarjeta **Ubicaciones y mapas** con lugar, dirección, enlace de Google Maps y hora para ceremonia/festejo.
+  - Guarda en los campos existentes de `events` (misma fuente que Editar evento).
+  - La invitación muestra la ubicación aunque no tenga hora y adapta etiquetas al tipo de evento.
+- Monogramas y composición (2026-11-13):
+  - `couple.monogramStyle` con 3 estilos: **Clásico**, **Botánico** y **Apilado**.
+  - Componente `Monogram` unificado para el sello del sobre y el pie de la invitación.
+  - Selector con vista previa en **Plantilla → Festejados**; los eventos existentes usan `classic` por defecto.
+- Tonos y centrado (2026-11-13):
+  - `resolveSectionTones` recalcula los fondos según las secciones visibles; al ocultar una sección no quedan dos bloques con el mismo tono.
+  - Foto única, mesa de regalo única y ubicación única se centran con ancho máximo.
+- Música segura (2026-11-13):
+  - `isYouTubeUrl` bloquea links de YouTube en el editor y en el servidor con un mensaje claro.
+  - El editor recomienda Pixabay Music, Uppbeat, Free Music Archive y Chosic.
+  - El control flotante ahora muestra “Música”/“Pausar” y un aviso si el audio falla.
 
 ## Siguiente
 
 1. QA visual en navegador (desktop/móvil) de dashboard, listas, workspace, check-in y portal del cliente.
-2. Extender la búsqueda live a la lista de invitados si hace falta (hoy el listado mantiene filtros server-side).
-3. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
-4. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
-5. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
-6. Agregar CI y conectar repo Git cuando esté disponible.
+2. QA de plantilla: 3 estilos de monograma en sobre y pie, tonos al ocultar secciones y centrado de foto/mesa/ubicación única.
+3. Probar en el evento real: música (subida y URL directa), reproducción al abrir el sobre, rechazo de YouTube, enlaces de Maps y copy para XV.
+4. Extender la búsqueda live a la lista de invitados si hace falta (hoy el listado mantiene filtros server-side).
+5. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
+6. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
+7. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
+8. Agregar CI y conectar repo Git cuando esté disponible.
 
 ## Notas técnicas
 
@@ -144,6 +168,15 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 - Cron de recordatorios protegido por `CRON_SECRET`; programado en `vercel.json`.
 - La cola se puede procesar manualmente con “Procesar cola” en invitados.
 - La red de este entorno bloquea conexiones Postgres al pooler; migraciones y tipos se hacen por HTTPS con `pnpm db:push:api` y `pnpm db:types` (`SUPABASE_ACCESS_TOKEN`).
+- La música vive en `template_config.music`; el audio se sube al bucket `event-assets` (15 MB, MP3/M4A/OGG/WAV) o se pega una URL https directa.
+- La música arranca al abrir el sobre (gesto del usuario). Sin sobre, solo se reproduce con el botón flotante.
+- YouTube, Spotify y Apple Music no se aceptan como música de fondo: `<audio>` no reproduce esos links y el autoplay de un iframe es poco fiable. Usa MP3/M4A o una URL directa de audio.
+- `couple.monogramStyle` (`classic`, `botanical`, `stacked`) define el monograma del sello y del pie; `classic` es el default para configuraciones anteriores.
+- Los fondos de las secciones se calculan con `resolveSectionTones` a partir de las secciones visibles; no volver a fijar `bg-*` en cada sección sin actualizar el helper.
+- Las ubicaciones siguen en columnas de `events`; la tarjeta de Plantilla y Editar evento escriben la misma fuente.
+- La plantilla interna sigue siendo `wedding-classic` por compatibilidad, pero la UI la llama **Clásica** y el copy se adapta con `getEventCopy(event_type)`.
+- El sello del sobre usa `Pinyon Script` (`--font-seal`), además de Cormorant Garamond y Great Vibes.
+- **Nota del entorno (2026-11-13):** Windows Application Control bloquea el binario nativo `@rolldown/binding-win32-arm64-msvc` que usa Vitest; `pnpm test` no arranca en esta máquina. `lint`, `typecheck` y `build` sí pasan. Probar en CI u otra máquina.
 - shadcn/ui se inicializó con preset `nova` y base Radix; los tokens de color y fuentes se ajustaron al diseño del proyecto.
 - Los colores personalizados viven en un bloque `@theme` (no inline) para que las utilidades usen `var(--color-*)` y se puedan sobreescribir por evento con variables CSS con alcance.
 - El sobre usa transformaciones 3D y variables de la paleta; no agrega dependencias.
@@ -177,5 +210,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-11-11 | Feedback guardado | Resumen de errores junto al botón, ejemplos en secciones y filas vacías descartadas. |
 | 2026-11-11 | Fase 5 | Token cifrado, notificaciones, cola/cron dry-run, email Resend y WhatsApp click-to-chat. |
 | 2026-11-12 | Fase 6 | Check-in QR con parciales, undo, reportes admin/cliente y export CSV/XLSX. |
+| 2026-11-13 | Plantilla + música | Copy por tipo de evento, ubicaciones/mapas en Plantilla, música de fondo y sello Pinyon Script. |
+| 2026-11-13 | Monogramas + tonos | 3 estilos de monograma, tonos automáticos al ocultar secciones, centrado de únicos y guard anti-YouTube. |
 | 2026-11-10 | Supabase base | CLI + config, clientes de Supabase y migraciones de esquema/RLS listas para `db push`. |
 | 2026-11-10 | Auth + dashboard | Proxy de sesión, login, layout y páginas por rol; push pendiente de DB password. |

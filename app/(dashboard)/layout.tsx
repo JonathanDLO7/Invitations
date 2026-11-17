@@ -68,18 +68,21 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-border bg-white/90 px-4 backdrop-blur lg:px-8">
           <MobileNav role={role} displayName={displayName} roleLabel={roleLabels[role]} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-admin-ink">
-              {staff ? "Panel de administración" : "Portal del cliente"}
-            </p>
-            <p className="truncate text-xs text-admin-muted">{displayName}</p>
-          </div>
-          <span className="hidden rounded-full border border-admin-border px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-admin-muted sm:block">
+          <div className="min-w-0 flex-1" />
+          <span className="hidden rounded-full border border-admin-border px-3 py-1 text-[0.65rem] font-medium text-admin-muted sm:block">
             {roleLabels[role]}
           </span>
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-admin-ink">
+              {initials(displayName) || "U"}
+            </span>
+            <span className="hidden max-w-40 truncate text-sm font-medium text-admin-ink sm:block">
+              {displayName}
+            </span>
+          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

@@ -77,17 +77,20 @@ app/api/webhooks/resend             eventos de email (opcional)
 app/api/cron/reminders              recordatorios programados
 lib/supabase/{client,server,admin}.ts
 lib/templates/<key>/                registro + schema zod + componente + defaults + paleta
+lib/templates/event-copy.ts         textos por tipo de evento (boda, XV, cumpleaños, etc.)
 lib/validation/                     schemas zod de formularios
 lib/events/                         fechas/timezone, slug, mapper y acceso de clientes
 lib/guests/                         tokens, cifrado, reglas, QR, import e invitación pública
 lib/checkin/                        check-in, agregados y exportación de reportes
 lib/notifications/                  email, plantillas, WhatsApp, cola y acciones
-lib/storage/                        subida/borrado de imágenes en Storage
+lib/storage/                        subida/borrado de imágenes y audio en Storage
 components/{ui,invitation,dashboard}
 components/dashboard/notifications/ envío, recordatorios y cola
 components/dashboard/checkin/       escáner QR, formulario y undo
 components/dashboard/reports/       métricas y exportación
+components/dashboard/events/event-locations-form.tsx  ubicaciones y Google Maps
 components/invitation/envelope-intro.tsx  sobre animado de apertura
+components/invitation/MusicPlayer.tsx     música de fondo y control flotante
 public/templates/                   plantilla CSV de invitados
 scripts/                            db:push:api y db:types (Management API)
 vercel.json                         cron de recordatorios

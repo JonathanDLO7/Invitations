@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { MonogramStyle } from "@/lib/templates/wedding-classic/monogram";
+import { Monogram } from "./Monogram";
 
 type EnvelopeIntroProps = {
   prompt: string;
   sealText: string;
+  eyebrow: string;
   names: string;
   dateLabel: string;
+  monogramStyle?: MonogramStyle;
   children: React.ReactNode;
 };
 
@@ -30,8 +34,10 @@ const particles = Array.from({ length: 56 }, (_, index) => {
 export function EnvelopeIntro({
   prompt,
   sealText,
+  eyebrow,
   names,
   dateLabel,
+  monogramStyle,
   children,
 }: EnvelopeIntroProps) {
   const [opened, setOpened] = useState(false);
@@ -50,6 +56,7 @@ export function EnvelopeIntro({
 
   function open() {
     if (opening || opened) return;
+    window.dispatchEvent(new Event("invitation:opened"));
     setOpening(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(() => setOpened(true), reduced ? 220 : 1650);
@@ -120,17 +127,21 @@ export function EnvelopeIntro({
             <div className="inv-envelope">
               <div className="inv-envelope-back" />
               <div className="inv-envelope-letter">
-                <p className="inv-envelope-letter-eyebrow">Nuestra boda</p>
+                <p className="inv-envelope-letter-eyebrow">{eyebrow}</p>
                 <p className="inv-envelope-letter-names">{names}</p>
                 <p className="inv-envelope-letter-date">{dateLabel}</p>
               </div>
               <div className="inv-envelope-front-left" />
               <div className="inv-envelope-front-right" />
               <div className="inv-envelope-front-bottom" />
-              <div className="inv-envelope-front-label">Nuestra boda</div>
+              <div className="inv-envelope-front-label">{eyebrow}</div>
               <div className="inv-envelope-flap" />
               <div className="inv-envelope-seal">
-                <span>{sealText}</span>
+                <Monogram
+                  text={sealText}
+                  monogramStyle={monogramStyle}
+                  variant="seal"
+                />
               </div>
             </div>
           </div>

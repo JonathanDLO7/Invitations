@@ -4,6 +4,11 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import { Check, Heart, Minus, Plus } from "lucide-react";
 import { formatShortDate } from "@/lib/format";
 import type { InvitationGuest, RsvpStatus } from "@/lib/templates/types";
+import {
+  sectionToneClass,
+  type SectionTone,
+} from "@/lib/templates/wedding-classic/section-tones";
+import { cn } from "@/lib/utils";
 import { SectionHeading } from "../SectionHeading";
 
 type StoredRsvp = {
@@ -24,6 +29,7 @@ type RsvpProps = {
   };
   demo?: boolean;
   preview?: boolean;
+  tone?: SectionTone;
 };
 
 const emptySubscribe = () => () => {};
@@ -112,6 +118,7 @@ export function Rsvp({
   contact,
   demo = false,
   preview = false,
+  tone = "soft",
 }: RsvpProps) {
   const storageKey = `invitation:rsvp:${token}`;
   const maxPasses = Math.max(guest.passesGranted, 0);
@@ -165,7 +172,10 @@ export function Rsvp({
     stored?.status === "confirmed" ? Math.max(maxPasses - stored.passes, 0) : maxPasses;
 
   return (
-    <section id="confirmar" className="bg-sand/70 px-6 py-24 sm:py-28">
+    <section
+      id="confirmar"
+      className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}
+    >
       <div className="mx-auto max-w-2xl">
         <SectionHeading eyebrow="RSVP" title="Confirma tu asistencia" description={note} />
 

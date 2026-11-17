@@ -43,3 +43,16 @@ export const eventFormSchema = z
   });
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;
+
+export const eventLocationsSchema = z.object({
+  ceremony_name: optionalText,
+  ceremony_address: optionalText,
+  ceremony_maps_url: optionalHttpsUrl,
+  ceremony_starts_at: optionalIsoDateTime,
+  reception_name: optionalText,
+  reception_address: optionalText,
+  reception_maps_url: optionalHttpsUrl,
+  reception_starts_at: optionalIsoDateTime,
+});
+
+export type EventLocationsValues = z.infer<typeof eventLocationsSchema>;

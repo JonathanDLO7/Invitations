@@ -1,4 +1,9 @@
 import { ExternalLink, Gift } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  sectionToneClass,
+  type SectionTone,
+} from "@/lib/templates/wedding-classic/section-tones";
 import { SectionHeading } from "../SectionHeading";
 
 type GiftLink = {
@@ -7,26 +12,41 @@ type GiftLink = {
   description?: string;
 };
 
-export function GiftTables({ gifts }: { gifts: GiftLink[] }) {
+type GiftTablesProps = {
+  gifts: GiftLink[];
+  tone?: SectionTone;
+};
+
+export function GiftTables({ gifts, tone = "base" }: GiftTablesProps) {
   const validGifts = gifts.filter((gift) => gift.url.startsWith("https://"));
   if (validGifts.length === 0) return null;
 
+  const isSingle = validGifts.length === 1;
+
   return (
-    <section id="regalos" className="px-6 py-24 sm:py-28">
+    <section id="regalos" className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}>
       <div className="mx-auto max-w-4xl">
         <SectionHeading
           eyebrow="Con gratitud"
           title="Mesas de regalos"
           description="Tu presencia es lo más importante. Si deseas acompañarnos con un detalle, aquí encontrarás nuestras mesas."
         />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        <div
+          className={cn(
+            "mt-12 grid gap-4",
+            isSingle ? "grid-cols-1 justify-items-center" : "sm:grid-cols-2",
+          )}
+        >
           {validGifts.map((gift) => (
             <a
               key={gift.url}
               href={gift.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col gap-4 rounded-[1.75rem] border border-gold/25 bg-cream/70 p-7 transition hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_18px_50px_-30px_rgba(46,42,37,0.5)]"
+              className={cn(
+                "group flex flex-col gap-4 rounded-[1.75rem] border border-gold/25 bg-cream/70 p-7 transition hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_18px_50px_-30px_rgba(46,42,37,0.5)]",
+                isSingle && "w-full max-w-md",
+              )}
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-gold">
                 <Gift className="h-5 w-5" />

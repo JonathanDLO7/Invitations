@@ -1,7 +1,7 @@
 # Handoff — próxima sesión
 
 > Documento de continuidad. Leer junto con `docs/STATUS.md` y `AGENTS.md`.
-> Última actualización: 2026-11-11 (rediseño admin + búsqueda live + cámara QR).
+> Última actualización: 2026-11-13 (monogramas, tonos y música).
 
 ## Prompt listo para copiar
 
@@ -20,7 +20,9 @@ Contexto: herramienta interna de agencia para invitaciones web. Fases 1–4 comp
 
 Fases 1–4 y 6 completas. Fase 5 en curso: token cifrado para reenviar links, tabla de notificaciones, cola + cron, email con Resend en modo dry-run y WhatsApp click-to-chat. El evento real está activo y tiene 1 invitado (Familia Ortiz); su enlace debe pegarse en el detalle o regenerarse para habilitar email/WhatsApp y recordatorios.
 
-Siguiente prioritario: QA visual en navegador (desktop/móvil) del rediseño admin y del portal del cliente. El rediseño funcional y el pulido de subpáginas ya están implementados; la búsqueda live funciona en check-in. Después, configurar Resend y Fase 7 (hardening).
+Siguiente prioritario: QA visual en navegador (desktop/móvil) del rediseño y de la plantilla. Probar en el evento real los 3 estilos de monograma (sobre y pie), el recálculo de tonos al ocultar secciones, el centrado de foto/mesa/ubicación única, la música (subida y URL), la reproducción al abrir el sobre, el rechazo de YouTube, los enlaces de Google Maps y el copy para XV. Después, configurar Resend y Fase 7 (hardening).
+
+La plantilla ya es genérica: **Clásica** sirve para bodas, XV, cumpleaños y otros eventos. Las ubicaciones/mapas se editan desde Plantilla y desde Editar evento (misma fuente en `events`). La música vive en `template_config.music` y solo acepta audio directo (MP3/M4A/OGG/WAV o URL https); YouTube se rechaza con aviso. El monograma se elige con `couple.monogramStyle` y se comparte entre el sello del sobre y el pie. Los fondos de sección se calculan con `resolveSectionTones` según lo visible. El sello del sobre usa Pinyon Script.
 
 Reglas clave:
 - La red de este entorno bloquea Postgres al pooler. Usa `pnpm db:push:api` y `pnpm db:types` (Management API; requieren SUPABASE_ACCESS_TOKEN en .env.local). No uses `pnpm db:push` salvo que la red lo permita.
@@ -34,6 +36,7 @@ Reglas clave:
 - No hagas commit, push ni PR sin pedido explícito.
 - Al terminar actualiza `docs/STATUS.md`; si tomas una decisión arquitectónica, agrega una ADR.
 - Ejecuta `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` antes de reportar terminado.
+- En esta máquina Windows Application Control bloquea el binario nativo de rolldown que usa Vitest (`pnpm test` no arranca). `lint`, `typecheck` y `build` sí funcionan. Corre los tests en CI u otra máquina.
 ```
 
 ## Dónde nos quedamos
@@ -62,6 +65,19 @@ Reglas clave:
   - `GET /api/events/[eventId]/guests/search?q=` (solo staff), debounce de 280 ms.
   - `components/dashboard/checkin/live-guest-search.tsx` reutilizable; en check-in navega a `?guest=<id>`.
 - **Escáner QR**: selector de cámara, 1280×720, subida de imagen con `decodeFromImageUrl` y errores claros.
+- **Plantilla genérica + música (2026-11-13)**:
+  - Copy por tipo de evento y campos editables `hero.eyebrow` / `footer.closing`; un solo festejado ya no muestra “&”.
+  - Plantilla visible **Clásica** para bodas, XV y celebraciones (clave interna `wedding-classic`).
+  - Música en `template_config.music`; subida a `event-assets` (15 MB) o URL https; empieza al abrir el sobre y hay botón flotante.
+  - Sello del sobre con Pinyon Script.
+  - Tarjeta **Ubicaciones y mapas** en Plantilla: guarda en `events` (misma fuente que Editar evento).
+  - La invitación muestra ubicaciones aunque no tengan hora y adapta etiquetas al tipo de evento.
+- **Monogramas, tonos y centrado (2026-11-13)**:
+  - `couple.monogramStyle` con **Clásico**, **Botánico** y **Apilado**; selector con preview en Plantilla.
+  - `Monogram` unificado para el sello del sobre y el pie de la invitación.
+  - `resolveSectionTones` recalcula fondos según secciones visibles; ocultar una sección ya no deja bloques iguales seguidos.
+  - Foto única, mesa de regalo única y ubicación única centradas con ancho máximo.
+  - Música: `isYouTubeUrl` bloquea YouTube en editor y servidor; el botón flotante muestra “Música”/“Pausar”.
 
 ## Evento real
 
@@ -82,6 +98,15 @@ Reglas clave:
 1. Revisar en navegador desktop y móvil: dashboard, clientes, eventos, workspace con tabs, invitados, check-in y reportes.
 2. Revisar portal del cliente: lista de eventos, invitados, grupos, importación, nuevo invitado y detalle.
 3. Verificar contraste, foco de teclado y scroll de tablas/acciones en pantallas pequeñas.
+
+### Plantilla — QA visual
+1. Probar los 3 estilos de monograma en el sello y el pie (Clásico, Botánico, Apilado) con textos cortos y largos.
+2. Ocultar Galería/Historia/Vestimenta y confirmar que los tonos de las secciones visibles siguen alternando.
+3. Revisar con una sola foto, una sola mesa de regalo y una sola ubicación: deben quedar centradas.
+4. Subir un MP3 y probar reproducción al abrir el sobre; probar pausar/reanudar y URL https externa.
+5. Pegar un link de YouTube y confirmar que el editor y el servidor lo rechazan con aviso.
+6. Editar ceremonia/festejo desde Plantilla con enlaces de Google Maps y confirmar el botón en la invitación.
+7. Probar un evento XV de prueba sin segundo nombre y revisar hero, sobre, pie y etiquetas de ubicación.
 
 ### Fase 5 — cerrar email real
 1. Crear cuenta en Resend y verificar dominio/remitente.
@@ -126,13 +151,17 @@ pnpm db:types      # tipos de Supabase por Management API
 - El portal del cliente requiere que el usuario exista en Supabase Auth; se vincula por email.
 - El link público solo funciona con evento `active`; el preview del admin funciona en borrador.
 - El RSVP del preview es local; el RSVP público es persistente.
+- `couple.monogramStyle` acepta `classic`, `botanical` y `stacked`; `classic` es el default para configuraciones anteriores.
+- Los fondos de sección se calculan con `resolveSectionTones`; no fijar `bg-*` nuevos en las secciones sin actualizar ese helper.
+- YouTube/Spotify/Apple Music no se aceptan como música de fondo; usar MP3/M4A o una URL directa de audio.
+- El botón flotante de música está abajo a la derecha y aparece al abrir el sobre; muestra “Música”/“Pausar”.
 
 ## QA de la última sesión
 
-- 47 tests unitarios (tokens, cifrado, QR, WhatsApp, import CSV/XLSX, slug, fechas, paletas, validaciones y métricas de reportes).
-- QA core 14/14; portal del cliente 12/12.
-- QA de cola de notificaciones 4/4: encolado, cron, invitación/recordatorio en `dry_run`.
-- QA de check-in/reportes 12/12: parciales, límite, undo, RLS y UI.
+- 47 tests unitarios previos + nuevos tests de monograma, tonos de sección y detección de YouTube.
+- `pnpm lint`, `pnpm typecheck` y `pnpm build` en verde.
+- `pnpm test` no arranca en esta máquina por el binding nativo de rolldown (Application Control); correr en CI u otra máquina.
+- QA visual pendiente en navegador: monogramas, tonos al ocultar secciones, centrado y música.
 
 ## No hacer
 

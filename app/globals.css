@@ -28,6 +28,7 @@
   --font-sans: var(--font-inter);
   --font-display: var(--font-cormorant);
   --font-script: var(--font-great-vibes);
+  --font-seal: var(--font-pinyon-script);
   --font-heading: var(--font-cormorant);
 
   --color-sidebar-ring: var(--sidebar-ring);

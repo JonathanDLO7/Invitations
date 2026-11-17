@@ -4,8 +4,9 @@ import { weddingConfigSchema } from "./wedding-classic/schema";
 export const templateRegistry = {
   "wedding-classic": {
     key: "wedding-classic",
-    name: "Boda clásica",
-    description: "Elegante, con arcos botánicos, tipografía serif y secciones configurables.",
+    name: "Clásica",
+    description:
+      "Elegante, con arcos botánicos y tipografía serif. Para bodas, XV años y celebraciones.",
     schema: weddingConfigSchema,
     component: WeddingInvitation,
   },

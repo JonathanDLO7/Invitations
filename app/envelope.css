@@ -321,8 +321,9 @@
       #5a3f2c 100%
     );
   color: #fffdf8;
-  font-family: var(--font-script);
-  font-size: clamp(1.15rem, 3.4vw, 2.1rem);
+  font-family: var(--font-seal);
+  font-size: clamp(1.35rem, 3.9vw, 2.45rem);
+  line-height: 1;
   box-shadow:
     inset 0 2px 4px color-mix(in srgb, #ffffff 40%, transparent),
     inset 0 -4px 8px color-mix(in srgb, #000000 28%, transparent),
@@ -366,10 +367,12 @@
   pointer-events: none;
 }
 
-.inv-envelope-seal span {
+.inv-envelope-seal > .inv-monogram-seal {
   position: relative;
   z-index: 1;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform: translateY(1px);
   text-shadow:
     0 1px 0 color-mix(in srgb, #ffffff 45%, transparent),

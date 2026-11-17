@@ -20,25 +20,23 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        "rounded-xl border border-admin-border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        "overflow-hidden rounded-2xl border border-admin-border/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.035)]",
         className,
       )}
     >
       {eyebrow || title || action ? (
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-admin-border px-5 py-4">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-admin-border/70 px-5 py-4">
+          <div className="min-w-0">
             {eyebrow ? (
-              <p className="text-[0.6rem] font-medium uppercase tracking-[0.24em] text-sage-dark">
-                {eyebrow}
-              </p>
+              <p className="text-xs font-medium text-sage-dark">{eyebrow}</p>
             ) : null}
             {title ? (
-              <h2 className="mt-1 text-base font-semibold tracking-tight text-admin-ink">
+              <h2 className="mt-0.5 text-sm font-semibold tracking-tight text-admin-ink">
                 {title}
               </h2>
             ) : null}
             {description ? (
-              <p className="mt-1 text-xs leading-relaxed text-admin-muted">{description}</p>
+              <p className="mt-1 text-xs leading-5 text-admin-muted">{description}</p>
             ) : null}
           </div>
           {action}

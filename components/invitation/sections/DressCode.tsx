@@ -1,14 +1,20 @@
 import { Shirt } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  sectionToneClass,
+  type SectionTone,
+} from "@/lib/templates/wedding-classic/section-tones";
 import { SectionHeading } from "../SectionHeading";
 
 type DressCodeProps = {
   title: string;
   description: string;
+  tone?: SectionTone;
 };
 
-export function DressCode({ title, description }: DressCodeProps) {
+export function DressCode({ title, description, tone = "soft" }: DressCodeProps) {
   return (
-    <section id="vestimenta" className="bg-sand/60 px-6 py-24 sm:py-28">
+    <section id="vestimenta" className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}>
       <div className="mx-auto max-w-2xl text-center">
         <SectionHeading eyebrow="Detalles" title={title} />
         <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-5 rounded-[2rem] border border-gold/25 bg-cream/70 px-8 py-10">

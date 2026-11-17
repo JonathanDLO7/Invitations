@@ -14,24 +14,18 @@ export function KpiCard({ label, value, hint, icon, href, className }: KpiCardPr
   const content = (
     <div
       className={cn(
-        "group flex h-full flex-col rounded-xl border border-admin-border bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-slate-300",
+        "group flex h-full flex-col rounded-2xl border border-admin-border/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.035)] transition hover:border-slate-300/80 hover:shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)]",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[0.62rem] font-medium uppercase tracking-[0.22em] text-admin-muted">
-          {label}
-        </p>
-        {icon ? (
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-sage-dark transition group-hover:bg-slate-100">
-            {icon}
-          </span>
-        ) : null}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-medium text-admin-muted">{label}</p>
+        {icon ? <span className="text-admin-muted/60">{icon}</span> : null}
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-tight text-admin-ink tabular-nums">
+      <p className="mt-2 text-3xl font-semibold leading-none tracking-tight text-admin-ink tabular-nums">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs leading-relaxed text-admin-muted">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-xs leading-5 text-admin-muted">{hint}</p> : null}
     </div>
   );
 

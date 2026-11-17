@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck2, CalendarDays, Plus, Search, Users } from "lucide-react";
+import { Plus, Search, Users } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { ConfirmDeleteDialog } from "@/components/dashboard/confirm-delete-dialog";
 import { deleteClientAction } from "./actions";
@@ -62,7 +62,7 @@ export default async function ClientsPage({
     .length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Directorio"
         title="Clientes"
@@ -77,50 +77,13 @@ export default async function ClientsPage({
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <KpiCard
-          label="Clientes"
-          value={allClients.length}
-          hint="En el directorio"
-          icon={<Users className="h-4 w-4" />}
-        />
-        <KpiCard
-          label="Con eventos"
-          value={withEvents}
-          hint="Clientes con al menos un evento"
-          icon={<CalendarCheck2 className="h-4 w-4" />}
-        />
-        <KpiCard
-          label="Eventos"
-          value={events?.length ?? 0}
-          hint="Asociados a clientes"
-          icon={<CalendarDays className="h-4 w-4" />}
-        />
-      </div>
-
-      <form className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-white p-4">
-        <div className="min-w-52 flex-1">
-          <label htmlFor="q" className="text-[0.62rem] uppercase tracking-[0.2em] text-admin-muted">
-            Buscar
-          </label>
-          <Input
-            id="q"
-            name="q"
-            defaultValue={query}
-            placeholder="Nombre, empresa, correo o teléfono"
-            className="mt-1 h-10"
-          />
-        </div>
-        <Button type="submit" variant="outline" className="h-10 px-4">
-          <Search className="h-4 w-4" />
-          Filtrar
-        </Button>
-        {query ? (
-          <Button asChild variant="ghost" className="h-10 px-4">
-            <Link href="/admin/clients">Limpiar</Link>
-          </Button>
-        ) : null}
-      </form>
+      <SummaryStrip
+        items={[
+          { label: "Clientes", value: allClients.length },
+          { label: "Con eventos", value: withEvents },
+          { label: "Eventos", value: events?.length ?? 0 },
+        ]}
+      />
 
       {allClients.length === 0 ? (
         <EmptyState
@@ -133,75 +96,103 @@ export default async function ClientsPage({
             </Button>
           }
         />
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<Search className="h-4 w-4" />}
-          title="Sin resultados"
-          description={`No encontramos clientes para “${query}”.`}
-          action={
-            <Button asChild variant="outline" className="h-9 px-4">
-              <Link href="/admin/clients">Limpiar búsqueda</Link>
-            </Button>
-          }
-        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Contacto</TableHead>
-                <TableHead>Eventos</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((client) => (
-                <TableRow key={client.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-admin-ink">
-                        {initials(client.name) || "C"}
-                      </span>
-                      <div className="min-w-0">
-                        <Link
-                          href={`/admin/clients/${client.id}`}
-                          className="block truncate text-sm font-semibold text-admin-ink hover:text-sage-dark"
-                        >
-                          {client.name}
-                        </Link>
-                        {client.company ? (
-                          <p className="truncate text-xs text-admin-muted">{client.company}</p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-admin-muted">
-                    <p className="truncate">{client.email ?? "Sin correo"}</p>
-                    <p className="truncate">{client.phone ?? "Sin teléfono"}</p>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="tabular-nums">
-                      {eventCounts.get(client.id) ?? 0}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-2">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/admin/clients/${client.id}/edit`}>Editar</Link>
-                      </Button>
-                      <ConfirmDeleteDialog
-                        id={client.id}
-                        title={`Eliminar a ${client.name}`}
-                        description="Se eliminarán también sus eventos e invitaciones. Esta acción no se puede deshacer."
-                        action={deleteClientAction}
-                      />
-                    </div>
-                  </TableCell>
+        <div className="overflow-hidden rounded-2xl border border-admin-border/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="border-b border-admin-border/70 p-3">
+            <form className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-52 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-admin-muted" />
+                <Input
+                  id="q"
+                  name="q"
+                  defaultValue={query}
+                  placeholder="Nombre, empresa, correo o teléfono"
+                  className="h-10 pl-9"
+                />
+              </div>
+              <Button type="submit" variant="outline" className="h-10 px-4">
+                Filtrar
+              </Button>
+              {query ? (
+                <Button asChild variant="ghost" className="h-10 px-4">
+                  <Link href="/admin/clients">Limpiar</Link>
+                </Button>
+              ) : null}
+            </form>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="p-5">
+              <EmptyState
+                icon={<Search className="h-4 w-4" />}
+                title="Sin resultados"
+                description={`No encontramos clientes para “${query}”.`}
+                action={
+                  <Button asChild variant="outline" className="h-9 px-4">
+                    <Link href="/admin/clients">Limpiar búsqueda</Link>
+                  </Button>
+                }
+                className="border-0 bg-transparent py-10"
+              />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>Contacto</TableHead>
+                  <TableHead>Eventos</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((client) => (
+                  <TableRow key={client.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-admin-ink">
+                          {initials(client.name) || "C"}
+                        </span>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/clients/${client.id}`}
+                            className="block truncate text-sm font-semibold text-admin-ink hover:text-sage-dark"
+                          >
+                            {client.name}
+                          </Link>
+                          {client.company ? (
+                            <p className="truncate text-xs text-admin-muted">{client.company}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-admin-muted">
+                      <p className="truncate">{client.email ?? "Sin correo"}</p>
+                      <p className="truncate">{client.phone ?? "Sin teléfono"}</p>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="tabular-nums">
+                        {eventCounts.get(client.id) ?? 0}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/admin/clients/${client.id}/edit`}>Editar</Link>
+                        </Button>
+                        <ConfirmDeleteDialog
+                          id={client.id}
+                          title={`Eliminar a ${client.name}`}
+                          description="Se eliminarán también sus eventos e invitaciones. Esta acción no se puede deshacer."
+                          action={deleteClientAction}
+                        />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </div>
       )}
     </div>

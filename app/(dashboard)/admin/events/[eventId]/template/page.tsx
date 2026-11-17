@@ -3,8 +3,9 @@ import { requireStaff } from "@/lib/auth/guard";
 import { getEventConfig, parseWeddingConfig } from "@/lib/events/mapper";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EventTabs } from "@/components/dashboard/events/event-tabs";
+import { EventLocationsForm } from "@/components/dashboard/events/event-locations-form";
 import { TemplateEditor } from "@/components/dashboard/template/template-editor";
-import { saveTemplateConfigAction } from "../../actions";
+import { saveEventLocationsAction, saveTemplateConfigAction } from "../../actions";
 
 export default async function EventTemplatePage({
   params,
@@ -36,6 +37,13 @@ export default async function EventTemplatePage({
       />
 
       <EventTabs eventId={event.id} />
+
+      <EventLocationsForm
+        eventId={event.id}
+        timezone={event.timezone}
+        initial={event}
+        action={saveEventLocationsAction}
+      />
 
       <div className="rounded-xl border border-admin-border bg-white p-5 sm:p-8">
         <TemplateEditor

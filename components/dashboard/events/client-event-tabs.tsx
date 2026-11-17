@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { NavPending } from "../nav-pending";
 
 const tabs = [
   { segment: "/guests", label: "Invitados" },
@@ -26,13 +27,14 @@ export function ClientEventTabs({ eventId }: { eventId: string }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "border-b-2 px-3 py-2.5 text-sm font-medium transition",
+                "flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition",
                 active
                   ? "border-sage-dark text-admin-ink"
                   : "border-transparent text-admin-muted hover:border-slate-300 hover:text-admin-ink",
               )}
             >
               {tab.label}
+              <NavPending />
             </Link>
           );
         })}

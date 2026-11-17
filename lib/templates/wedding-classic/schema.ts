@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defaultPalette, paletteSchema } from "./palette";
+import { monogramStyles } from "./monogram";
 
 const httpsUrl = z
   .string()
@@ -13,11 +14,13 @@ export const weddingConfigSchema = z.object({
     firstName: z.string().min(1, "El primer nombre es obligatorio"),
     secondName: z.string().default(""),
     monogram: z.string().min(1).optional(),
+    monogramStyle: z.enum(monogramStyles).default("classic"),
     tagline: z.string().default("¡Nos casamos!"),
   }),
   hero: z.object({
     city: z.string().min(1, "La ciudad es obligatoria"),
     heroImageUrl: imageUrl.optional(),
+    eyebrow: z.string().trim().max(48).optional(),
   }),
   story: z
     .object({
@@ -65,6 +68,22 @@ export const weddingConfigSchema = z.object({
     })
     .default({}),
   palette: paletteSchema.default(defaultPalette),
+  music: z
+    .object({
+      enabled: z.boolean().default(false),
+      url: httpsUrl.optional(),
+      title: z.string().trim().max(100).optional(),
+    })
+    .refine((value) => !value.enabled || Boolean(value.url), {
+      message: "Sube un archivo o pega un enlace de audio",
+      path: ["url"],
+    })
+    .default({ enabled: false }),
+  footer: z
+    .object({
+      closing: z.string().trim().max(80).default("Con cariño,"),
+    })
+    .default({ closing: "Con cariño," }),
   intro: z
     .object({
       enabled: z.boolean().default(false),

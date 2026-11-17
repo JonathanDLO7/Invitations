@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, LayoutDashboard, Users } from "lucide-react";
 import { isStaffRole, type AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
+import { NavPending } from "./nav-pending";
 
 const staffItems = [
   { href: "/admin", label: "Panel", icon: LayoutDashboard, exact: true },
@@ -38,14 +39,15 @@ export function SidebarNav({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+              "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
               active
-                ? "bg-slate-100 text-admin-ink"
+                ? "bg-sage-dark/[0.07] text-sage-dark"
                 : "text-admin-muted hover:bg-slate-50 hover:text-admin-ink",
             )}
           >
             <Icon className="h-4 w-4" />
             {item.label}
+            <NavPending className="ml-auto" />
           </Link>
         );
       })}

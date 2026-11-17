@@ -5,6 +5,11 @@ import { Check, Heart, Minus, Plus } from "lucide-react";
 import { formatShortDate } from "@/lib/format";
 import type { InvitationGuest } from "@/lib/templates/types";
 import type { LiveRsvpState } from "@/lib/guests/rsvp-state";
+import {
+  sectionToneClass,
+  type SectionTone,
+} from "@/lib/templates/wedding-classic/section-tones";
+import { cn } from "@/lib/utils";
 import { SectionHeading } from "../SectionHeading";
 
 type LiveRsvpProps = {
@@ -18,6 +23,7 @@ type LiveRsvpProps = {
   };
   deadlinePassed: boolean;
   action: (state: LiveRsvpState, formData: FormData) => Promise<LiveRsvpState>;
+  tone?: SectionTone;
 };
 
 export function LiveRsvp({
@@ -28,6 +34,7 @@ export function LiveRsvp({
   contact,
   deadlinePassed,
   action,
+  tone = "soft",
 }: LiveRsvpProps) {
   const [passes, setPasses] = useState(() =>
     Math.min(Math.max(guest.passesConfirmed || 1, 1), Math.max(guest.passesGranted, 1)),
@@ -59,7 +66,10 @@ export function LiveRsvp({
   }
 
   return (
-    <section id="confirmar" className="bg-sand/70 px-6 py-24 sm:py-28">
+    <section
+      id="confirmar"
+      className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}
+    >
       <div className="mx-auto max-w-2xl">
         <SectionHeading eyebrow="RSVP" title="Confirma tu asistencia" description={note} />
 

@@ -1,3 +1,5 @@
+import { getEventCopy, type InvitationEventType } from "@/lib/templates/event-copy";
+import { resolveMonogram } from "./monogram";
 import { weddingConfigSchema, type WeddingConfig } from "./schema";
 
 export function splitHostNames(value: string): [string, string] {
@@ -13,21 +15,32 @@ export function splitHostNames(value: string): [string, string] {
   return [value.trim(), ""];
 }
 
-export function createDefaultWeddingConfig(hostNames: string, city = "México"): WeddingConfig {
+export function createDefaultWeddingConfig(
+  hostNames: string,
+  city = "México",
+  eventType: InvitationEventType = "wedding",
+): WeddingConfig {
   const [firstName, secondName] = splitHostNames(hostNames);
-  const monogram = secondName
-    ? `${firstName.charAt(0)} & ${secondName.charAt(0)}`
-    : firstName.charAt(0) || "&";
+  const monogram = resolveMonogram({ firstName, secondName });
+  const copy = getEventCopy(eventType);
 
   return weddingConfigSchema.parse({
     couple: {
       firstName: firstName || "Festejados",
       secondName,
       monogram,
-      tagline: "¡Nos casamos!",
+      monogramStyle: "classic",
+      tagline: copy.tagline,
     },
     hero: {
       city: city || "México",
+      eyebrow: copy.eyebrow,
+    },
+    footer: {
+      closing: copy.closing,
+    },
+    music: {
+      enabled: false,
     },
     gallery: [],
     itinerary: [],

@@ -309,9 +309,9 @@ export function EventForm({
 
           <FormField
             htmlFor="ceremony_maps_url"
-            label="Link de mapas"
+            label="Enlace de Google Maps"
             error={errors.ceremony_maps_url}
-            hint="Debe iniciar con https://"
+            hint="Google Maps → Compartir → Copiar enlace. Debe iniciar con https://"
             className="sm:col-span-2"
           >
             <Input
@@ -368,9 +368,9 @@ export function EventForm({
 
           <FormField
             htmlFor="reception_maps_url"
-            label="Link de mapas"
+            label="Enlace de Google Maps"
             error={errors.reception_maps_url}
-            hint="Debe iniciar con https://"
+            hint="Google Maps → Compartir → Copiar enlace. Debe iniciar con https://"
             className="sm:col-span-2"
           >
             <Input

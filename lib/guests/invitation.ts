@@ -6,6 +6,7 @@ import {
   type WeddingConfig,
 } from "@/lib/templates/wedding-classic/schema";
 import { createDefaultWeddingConfig } from "@/lib/templates/wedding-classic/defaults";
+import { isInvitationEventType } from "@/lib/templates/event-copy";
 
 const rsvpStatusSchema = z.enum(["pending", "confirmed", "declined"]);
 
@@ -17,6 +18,7 @@ const invitationPayloadSchema = z.object({
     event_date: z.string(),
     timezone: z.string(),
     rsvp_deadline: z.string(),
+    event_type: z.string(),
     ceremony_name: z.string().nullable(),
     ceremony_address: z.string().nullable(),
     ceremony_maps_url: z.string().nullable(),
@@ -50,22 +52,26 @@ export function mapInvitationPayload(payload: InvitationPayload): {
   config: WeddingConfig;
 } {
   const ceremony =
-    payload.event.ceremony_name && payload.event.ceremony_starts_at
+    payload.event.ceremony_name ||
+    payload.event.ceremony_address ||
+    payload.event.ceremony_maps_url
       ? {
-          name: payload.event.ceremony_name,
+          name: payload.event.ceremony_name ?? "Ceremonia",
           address: payload.event.ceremony_address ?? "",
           mapsUrl: payload.event.ceremony_maps_url ?? "",
-          startsAt: payload.event.ceremony_starts_at,
+          startsAt: payload.event.ceremony_starts_at ?? undefined,
         }
       : undefined;
 
   const reception =
-    payload.event.reception_name && payload.event.reception_starts_at
+    payload.event.reception_name ||
+    payload.event.reception_address ||
+    payload.event.reception_maps_url
       ? {
-          name: payload.event.reception_name,
+          name: payload.event.reception_name ?? "Festejo",
           address: payload.event.reception_address ?? "",
           mapsUrl: payload.event.reception_maps_url ?? "",
-          startsAt: payload.event.reception_starts_at,
+          startsAt: payload.event.reception_starts_at ?? undefined,
         }
       : undefined;
 
@@ -75,6 +81,7 @@ export function mapInvitationPayload(payload: InvitationPayload): {
     : createDefaultWeddingConfig(
         payload.event.host_names,
         payload.event.ceremony_address ?? "México",
+        isInvitationEventType(payload.event.event_type) ? payload.event.event_type : "other",
       );
 
   return {
@@ -84,6 +91,9 @@ export function mapInvitationPayload(payload: InvitationPayload): {
       eventDate: payload.event.event_date,
       timezone: payload.event.timezone,
       rsvpDeadline: payload.event.rsvp_deadline,
+      eventType: isInvitationEventType(payload.event.event_type)
+        ? payload.event.event_type
+        : undefined,
       ceremony,
       reception,
     },
