@@ -67,3 +67,23 @@ export function isInvitationEventType(value: string | null | undefined): value i
 export function getEventCopy(eventType?: string | null): EventCopy {
   return copies[isInvitationEventType(eventType) ? eventType : "other"];
 }
+
+export function getEventPhrase(
+  eventType: string | null | undefined,
+  names: string,
+): string {
+  const recipients = names.trim();
+
+  switch (eventType) {
+    case "wedding":
+      return `la boda de ${recipients}`;
+    case "quince":
+      return `los XV años de ${recipients}`;
+    case "birthday":
+      return `el cumpleaños de ${recipients}`;
+    case "corporate":
+      return `el evento de ${recipients}`;
+    default:
+      return `el festejo de ${recipients}`;
+  }
+}

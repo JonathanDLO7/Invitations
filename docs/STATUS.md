@@ -2,7 +2,7 @@
 
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
-**Última actualización:** 2026-11-13
+**Última actualización:** 2026-11-20
 **Fase activa:** Rediseño del dashboard y reportes
 **Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. La plantilla incluye monogramas, tonos automáticos y música directa. El dashboard admin/cliente se simplificó, reportes tiene un layout administrativo con progreso y la exportación Excel se genera por ruta con formato profesional. Falta QA visual y configurar Resend.
 
@@ -150,6 +150,24 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Exportación XLSX por `GET /api/events/[eventId]/reports/export` con hojas Resumen, Invitados, Check-ins, Por grupo, Por mesa y Atención; estilos, filtros, panel congelado y anchos.
   - Exportación CSV sin base64 en el cliente y descarga directa.
   - Rendimiento: `staleTimes` (15 s dinámico/180 s estático), `loading.tsx` del evento y reportes, deduplicación de reportes y consultas paralelas.
+- Versículo y galería interactiva (2026-11-13):
+  - Sección **Versículo** editable después de Historia, con **1 Corintios 13:4-7** por defecto y referencia editable.
+  - `galleryLayout` con modos **Carrusel** y **Cuadrícula**.
+  - Carrusel con **3 fotos en desktop, 2 en tablet y 1 en móvil**, rotación automática cada 6 s, pausa al interactuar, flechas, swipe y miniaturas.
+  - Modal/lightbox con foto completa, miniaturas, anterior/siguiente, teclado y precarga de todas las fotos para evitar huecos.
+  - El carrusel es el default; los eventos existentes lo reciben al parsear la configuración.
+- Copy de correos por tipo de evento (2026-11-20):
+  - Asunto y cuerpo usan `getEventPhrase(event_type, nombres)`: “la boda de…”, “los XV años de…”, “el cumpleaños de…”, “el evento de…” y “el festejo de…”.
+  - El eyebrow deja de estar fijo a “Nuestra boda” y usa `getEventCopy(event_type).eyebrow`.
+  - El cuerpo ya no inserta `event.title` crudo; se corrige la gramática del correo.
+  - El nombre del invitado se muestra en un badge destacado (“Invitación personal para”).
+  - Tests nuevos en `tests/email-templates.test.ts` (frases por tipo, XV sin “boda”, badge y escapado HTML).
+- Paletas nuevas y preview de WhatsApp (2026-11-20):
+  - Presets **Beige suave**, **Wine** y **Verde** agregados sin tocar **Actual** ni **Champagne**.
+  - Los nuevos presets cumplen contraste AA y se validan en `tests/palette.test.ts`.
+  - `app/i/[token]/opengraph-image.tsx` genera una imagen 1200×630 con la paleta del evento para el preview de WhatsApp.
+  - Metadata de `/i/[token]` con `metadataBase`, `openGraph`, `twitter: summary_large_image` y `robots: noindex/nofollow`.
+  - El preview no incluye datos del invitado (solo evento) por privacidad.
 
 ## Siguiente
 
@@ -157,7 +175,8 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 2. Probar la exportación Excel desde un evento real: abrir en Excel/Google Sheets y revisar hojas, filtros y estilos.
 3. Comparar navegación en `pnpm dev` vs `pnpm build && pnpm start`; confirmar skeletons y cache corto.
 4. QA de plantilla: monogramas, tonos al ocultar secciones, centrado de únicos y música.
-5. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
+5. QA de versículo y galería: carrusel 3/2/1 con autoplay y pausa, flechas, swipe, miniaturas, modal con teclado, cuadrícula y una sola foto.
+6. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
 6. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
 7. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
 8. Agregar CI y conectar repo Git cuando esté disponible.
@@ -180,6 +199,8 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 - La música arranca al abrir el sobre (gesto del usuario). Sin sobre, solo se reproduce con el botón flotante.
 - YouTube, Spotify y Apple Music no se aceptan como música de fondo: `<audio>` no reproduce esos links y el autoplay de un iframe es poco fiable. Usa MP3/M4A o una URL directa de audio.
 - `couple.monogramStyle` (`classic`, `botanical`, `stacked`) define el monograma del sello y del pie; `classic` es el default para configuraciones anteriores.
+- `verse` y `sections.verse` controlan la sección bíblica; el texto y la referencia son editables y el default es 1 Corintios 13:4-7.
+- `galleryLayout` admite `carousel` y `grid`; el carrusel es el default y muestra 3/2/1 fotos con rotación automática. El modal de fotos usa el `Dialog` de Radix, precarga las imágenes y ofrece miniaturas.
 - Los fondos de las secciones se calculan con `resolveSectionTones` a partir de las secciones visibles; no volver a fijar `bg-*` en cada sección sin actualizar el helper.
 - Las ubicaciones siguen en columnas de `events`; la tarjeta de Plantilla y Editar evento escriben la misma fuente.
 - El dashboard usa `staleTimes` con 15 s para navegación dinámica; si se necesita dato inmediato, recargar o volver a entrar.
@@ -225,5 +246,9 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-11-13 | Plantilla + música | Copy por tipo de evento, ubicaciones/mapas en Plantilla, música de fondo y sello Pinyon Script. |
 | 2026-11-13 | Monogramas + tonos | 3 estilos de monograma, tonos automáticos al ocultar secciones, centrado de únicos y guard anti-YouTube. |
 | 2026-11-13 | Dashboard + reportes | Shell limpio, páginas simplificadas, dashboard de reportes, export XLSX/CSV profesional y mejoras de navegación. |
+| 2026-11-13 | Versículo + galería | Sección bíblica editable, carrusel/cuadrícula y modal de foto completa. |
 | 2026-11-10 | Supabase base | CLI + config, clientes de Supabase y migraciones de esquema/RLS listas para `db push`. |
 | 2026-11-10 | Auth + dashboard | Proxy de sesión, login, layout y páginas por rol; push pendiente de DB password. |
+| 2026-11-20 | Docs pruebas locales | Flujo de pruebas con Resend sandbox, WhatsApp click-to-chat y links por LAN documentado en `docs/ENV.md`. |
+| 2026-11-20 | Correos por tipo | Frase por tipo de evento, badge del invitado y tests de emails. |
+| 2026-11-20 | Paletas + OG | Presets beige/wine/verde y preview Open Graph para links de WhatsApp. |

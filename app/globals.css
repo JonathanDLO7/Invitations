@@ -100,6 +100,17 @@ html {
   }
 }
 
+@keyframes gallery-card {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
 .animate-fade-up {
   animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -108,13 +119,18 @@ html {
   animation: fade-in 1.4s ease-out both;
 }
 
+.animate-gallery-card {
+  animation: gallery-card 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-fade-up,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-gallery-card {
     animation: none;
   }
 }

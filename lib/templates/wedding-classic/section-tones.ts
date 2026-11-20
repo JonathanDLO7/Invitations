@@ -1,6 +1,7 @@
 export const contentSectionKeys = [
   "countdown",
   "story",
+  "verse",
   "gallery",
   "itinerary",
   "dressCode",
@@ -16,6 +17,7 @@ export type SectionTone = "base" | "cream" | "soft" | "dark";
 export const preferredSectionTones: Record<ContentSectionKey, SectionTone> = {
   countdown: "dark",
   story: "base",
+  verse: "soft",
   gallery: "cream",
   itinerary: "base",
   dressCode: "soft",
@@ -30,6 +32,7 @@ const alternativeSectionTones: Record<
 > = {
   countdown: [],
   story: ["cream", "soft"],
+  verse: ["base", "cream"],
   gallery: ["base", "soft"],
   itinerary: ["cream", "soft"],
   dressCode: ["base", "cream"],

@@ -22,6 +22,7 @@ describe("resolveSectionTones", () => {
     expect(contentSectionKeys.map((key) => tones[key])).toEqual([
       "dark",
       "base",
+      "soft",
       "cream",
       "base",
       "soft",

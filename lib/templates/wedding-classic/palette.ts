@@ -39,9 +39,45 @@ export const champagnePalette: Palette = {
   muted: "#756353",
 };
 
+export const beigePalette: Palette = {
+  background: "#f6efe3",
+  cream: "#fffaf2",
+  soft: "#eddfcc",
+  accent: "#7a5c3e",
+  accentDark: "#5e4a38",
+  gold: "#e0c79a",
+  ink: "#463729",
+  muted: "#74614e",
+};
+
+export const winePalette: Palette = {
+  background: "#f7f0ea",
+  cream: "#fffaf6",
+  soft: "#ecdcd8",
+  accent: "#7a2e3a",
+  accentDark: "#4e1f28",
+  gold: "#c2a878",
+  ink: "#3a2428",
+  muted: "#7a6266",
+};
+
+export const verdePalette: Palette = {
+  background: "#f2f2e9",
+  cream: "#fdfbf5",
+  soft: "#e2e6d6",
+  accent: "#5f6f4f",
+  accentDark: "#46523b",
+  gold: "#d6c08c",
+  ink: "#2f332b",
+  muted: "#656b5b",
+};
+
 export const palettePresets = [
   { key: "default", name: "Actual", palette: defaultPalette },
   { key: "champagne", name: "Champagne", palette: champagnePalette },
+  { key: "beige", name: "Beige suave", palette: beigePalette },
+  { key: "wine", name: "Wine", palette: winePalette },
+  { key: "verde", name: "Verde", palette: verdePalette },
 ] as const;
 
 export const paletteRoles = [

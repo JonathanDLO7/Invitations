@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  beigePalette,
   champagnePalette,
   contrastRatio,
   defaultPalette,
   paletteToCssVars,
   palettePresets,
+  verdePalette,
+  winePalette,
 } from "@/lib/templates/wedding-classic/palette";
 import { weddingConfigSchema } from "@/lib/templates/wedding-classic/schema";
 
@@ -33,6 +36,27 @@ describe("paleta champagne", () => {
     expect(contrastRatio(champagnePalette.ink, champagnePalette.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(champagnePalette.muted, champagnePalette.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(champagnePalette.gold, champagnePalette.accentDark)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("presets de paleta", () => {
+  it("conserva los presets existentes y agrega los nuevos", () => {
+    const keys = palettePresets.map((preset) => preset.key);
+    for (const key of ["default", "champagne", "beige", "wine", "verde"]) {
+      expect(keys).toContain(key);
+    }
+  });
+
+  it.each([
+    { name: "Beige suave", palette: beigePalette },
+    { name: "Wine", palette: winePalette },
+    { name: "Verde", palette: verdePalette },
+  ])("mantiene contraste AA en $name", ({ palette }) => {
+    expect(contrastRatio(palette.accent, palette.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.ink, palette.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.muted, palette.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.gold, palette.accentDark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.cream, palette.accentDark)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

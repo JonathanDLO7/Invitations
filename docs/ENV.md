@@ -67,6 +67,50 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 Mientras no exista API key/dominio, los envíos quedan en estado `dry_run` y no salen correos reales.
 
+## Pruebas locales con correo y WhatsApp personales (sin desplegar)
+
+No hace falta desplegar: el servidor local (`pnpm dev`) ejecuta las server actions y procesa la cola con “Procesar cola”. El cron de Vercel no corre en local, pero no se necesita para probar.
+
+### Email: Resend sandbox
+
+1. Crear la cuenta de Resend con el correo personal que se usará como destinatario.
+2. Crear una API key con permiso *Sending*.
+3. Sin dominio verificado, Resend solo permite enviar desde `onboarding@resend.dev` hacia el correo de la propia cuenta.
+4. Configurar `.env.local`:
+
+```env
+RESEND_API_KEY=re_...
+EMAIL_FROM="Invitaciones <onboarding@resend.dev>"
+NOTIFICATIONS_DRY_RUN=false
+NEXT_PUBLIC_SITE_URL=http://192.168.X.X:3000
+```
+
+5. El invitado de prueba debe tener ese mismo correo. Los envíos a otros correos fallan con 403 y quedan en estado `failed`.
+6. Para simular sin enviar nada, dejar `NOTIFICATIONS_DRY_RUN=true`.
+
+### WhatsApp: click-to-chat
+
+`lib/notifications/whatsapp.ts` abre `wa.me` con el mensaje y el link preparados; el envío se hace manualmente desde el WhatsApp personal. No requiere Cloud API ni plantillas de Meta.
+
+### Links que abren en el celular
+
+`NEXT_PUBLIC_SITE_URL` define el link de `/i/[token]`. Con `http://localhost:3000` el link solo abre en la PC. Para probar en el teléfono en la misma WiFi:
+
+1. Ejecutar `ipconfig` y anotar la IPv4 del adaptador WiFi/Ethernet (ignorar adaptadores virtuales de VMware/Hyper-V/WSL).
+2. Definir `NEXT_PUBLIC_SITE_URL=http://192.168.X.X:3000` en `.env.local` y reiniciar el server.
+3. Levantar el server en todas las interfaces: `pnpm exec next dev --hostname 0.0.0.0`.
+4. Permitir Node.js en el Firewall de Windows (red privada) o abrir el puerto TCP 3000.
+5. Alternativa sin LAN: túnel temporal (`cloudflared tunnel --url http://localhost:3000` o `ngrok http 3000`) y usar esa URL https como `NEXT_PUBLIC_SITE_URL`.
+
+Si la IP cambia por DHCP, actualizar la variable y reiniciar.
+
+### Checklist de prueba
+
+- El evento debe estar en estado `active` (la cola rechaza eventos inactivos).
+- Invitado de prueba con correo = cuenta Resend y teléfono = WhatsApp personal.
+- Regenerar el enlace del invitado para que exista `token_encrypted`.
+- Usar envío individual, no “Enviar a todos”.
+
 ## Cron
 
 - `vercel.json` programa `/api/cron/reminders` a diario.

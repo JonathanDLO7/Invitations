@@ -9,6 +9,14 @@ const httpsUrl = z
 
 const imageUrl = z.string().min(1, "La imagen es obligatoria");
 
+export const galleryLayouts = ["carousel", "grid"] as const;
+export type GalleryLayout = (typeof galleryLayouts)[number];
+
+export const defaultVerse = {
+  text: "El amor es sufrido, es benigno; el amor no tiene envidia,\nel amor no es jactancioso, no se envanece;\nno hace nada indebido, no busca lo suyo, no se irrita, no guarda rencor;\nno se goza de la injusticia, mas se goza de la verdad.\nTodo lo sufre, todo lo cree, todo lo espera, todo lo soporta.",
+  reference: "1 Corintios 13:4-7",
+};
+
 export const weddingConfigSchema = z.object({
   couple: z.object({
     firstName: z.string().min(1, "El primer nombre es obligatorio"),
@@ -28,6 +36,13 @@ export const weddingConfigSchema = z.object({
       body: z.string().min(1, "El texto de la historia es obligatorio"),
     })
     .optional(),
+  verse: z
+    .object({
+      text: z.string().min(1, "El versículo es obligatorio"),
+      reference: z.string().min(1, "La referencia es obligatoria"),
+    })
+    .default(defaultVerse),
+  galleryLayout: z.enum(galleryLayouts).default("carousel"),
   gallery: z
     .array(
       z.object({
@@ -95,6 +110,7 @@ export const weddingConfigSchema = z.object({
     .object({
       countdown: z.boolean().default(true),
       story: z.boolean().default(true),
+      verse: z.boolean().default(true),
       gallery: z.boolean().default(true),
       itinerary: z.boolean().default(true),
       dressCode: z.boolean().default(true),
@@ -105,6 +121,7 @@ export const weddingConfigSchema = z.object({
     .default({
       countdown: true,
       story: true,
+      verse: true,
       gallery: true,
       itinerary: true,
       dressCode: true,

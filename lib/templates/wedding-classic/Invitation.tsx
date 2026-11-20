@@ -13,6 +13,7 @@ import { EnvelopeIntro } from "@/components/invitation/envelope-intro";
 import { Hero } from "@/components/invitation/sections/Hero";
 import { Countdown } from "@/components/invitation/sections/Countdown";
 import { Story } from "@/components/invitation/sections/Story";
+import { Verse } from "@/components/invitation/sections/Verse";
 import { Gallery } from "@/components/invitation/sections/Gallery";
 import { Itinerary } from "@/components/invitation/sections/Itinerary";
 import { DressCode } from "@/components/invitation/sections/DressCode";
@@ -65,6 +66,7 @@ export function WeddingInvitation({
 
   if (sections.countdown) visibleSectionKeys.push("countdown");
   if (sections.story && config.story) visibleSectionKeys.push("story");
+  if (sections.verse && config.verse) visibleSectionKeys.push("verse");
   if (sections.gallery && config.gallery.length > 0) visibleSectionKeys.push("gallery");
   if (sections.itinerary && config.itinerary.length > 0) {
     visibleSectionKeys.push("itinerary");
@@ -100,8 +102,20 @@ export function WeddingInvitation({
         <Story title={config.story.title} body={config.story.body} tone={sectionTones.story} />
       ) : null}
 
+      {sections.verse && config.verse ? (
+        <Verse
+          text={config.verse.text}
+          reference={config.verse.reference}
+          tone={sectionTones.verse}
+        />
+      ) : null}
+
       {sections.gallery && config.gallery.length > 0 ? (
-        <Gallery images={config.gallery} tone={sectionTones.gallery} />
+        <Gallery
+          images={config.gallery}
+          tone={sectionTones.gallery}
+          layout={config.galleryLayout}
+        />
       ) : null}
 
       {sections.itinerary && config.itinerary.length > 0 ? (

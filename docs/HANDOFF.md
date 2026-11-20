@@ -84,6 +84,11 @@ Reglas clave:
   - Reportes con anillo de asistencia, distribución por tabs, pendientes/parciales, actividad y detalle colapsable.
   - Exportación XLSX/CSV por route handler con hojas profesionalmente formateadas.
   - `staleTimes`, `loading.tsx` por evento/reportes, feedback de navegación y `getEventReportForViewer` cacheado.
+- **Versículo + galería (2026-11-13)**:
+  - Sección **Versículo** después de Historia, editable, con 1 Corintios 13:4-7 por defecto.
+  - `galleryLayout` con **Carrusel** y **Cuadrícula**.
+  - Carrusel 3/2/1 con rotación automática, pausa al interactuar, flechas, swipe y miniaturas.
+  - Modal con foto completa, miniaturas, teclado y precarga para evitar imágenes en blanco.
 
 ## Evento real
 
@@ -112,13 +117,17 @@ Reglas clave:
 4. Revisar métricas duplicadas: los KPI, el anillo de asistencia y las tablas deben contar la misma historia sin repetir bloques.
 
 ### Plantilla — QA visual
-1. Probar los 3 estilos de monograma en el sello y el pie (Clásico, Botánico, Apilado) con textos cortos y largos.
-2. Ocultar Galería/Historia/Vestimenta y confirmar que los tonos de las secciones visibles siguen alternando.
-3. Revisar con una sola foto, una sola mesa de regalo y una sola ubicación: deben quedar centradas.
-4. Subir un MP3 y probar reproducción al abrir el sobre; probar pausar/reanudar y URL https externa.
-5. Pegar un link de YouTube y confirmar que el editor y el servidor lo rechazan con aviso.
-6. Editar ceremonia/festejo desde Plantilla con enlaces de Google Maps y confirmar el botón en la invitación.
-7. Probar un evento XV de prueba sin segundo nombre y revisar hero, sobre, pie y etiquetas de ubicación.
+1. Revisar la sección **Versículo** (1 Corintios 13:4-7) en móvil/desktop y editarla desde Plantilla.
+2. Probar galería en **Carrusel** y **Cuadrícula**, con 1, 2 y 3+ fotos.
+3. Carrusel: 3/2/1 fotos, rotación automática, pausa al pasar el mouse/enfocar, flechas, swipe y miniaturas.
+4. Abrir el modal: miniaturas, flechas, teclado, cierre y confirmar que ninguna foto queda en blanco al cambiar.
+4. Probar los 3 estilos de monograma en el sello y el pie (Clásico, Botánico, Apilado) con textos cortos y largos.
+5. Ocultar Galería/Historia/Vestimenta y confirmar que los tonos de las secciones visibles siguen alternando.
+6. Revisar con una sola foto, una sola mesa de regalo y una sola ubicación: deben quedar centradas.
+7. Subir un MP3 y probar reproducción al abrir el sobre; probar pausar/reanudar y URL https externa.
+8. Pegar un link de YouTube y confirmar que el editor y el servidor lo rechazan con aviso.
+9. Editar ceremonia/festejo desde Plantilla con enlaces de Google Maps y confirmar el botón en la invitación.
+10. Probar un evento XV de prueba sin segundo nombre y revisar hero, sobre, pie y etiquetas de ubicación.
 
 ### Fase 5 — cerrar email real
 1. Crear cuenta en Resend y verificar dominio/remitente.

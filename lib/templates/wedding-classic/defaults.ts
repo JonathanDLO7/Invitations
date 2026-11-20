@@ -1,6 +1,6 @@
 import { getEventCopy, type InvitationEventType } from "@/lib/templates/event-copy";
 import { resolveMonogram } from "./monogram";
-import { weddingConfigSchema, type WeddingConfig } from "./schema";
+import { defaultVerse, weddingConfigSchema, type WeddingConfig } from "./schema";
 
 export function splitHostNames(value: string): [string, string] {
   const parts = value
@@ -36,6 +36,8 @@ export function createDefaultWeddingConfig(
       city: city || "México",
       eyebrow: copy.eyebrow,
     },
+    verse: defaultVerse,
+    galleryLayout: "carousel",
     footer: {
       closing: copy.closing,
     },
@@ -49,6 +51,7 @@ export function createDefaultWeddingConfig(
     sections: {
       countdown: true,
       story: false,
+      verse: true,
       gallery: false,
       itinerary: false,
       dressCode: false,

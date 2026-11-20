@@ -27,6 +27,9 @@ describe("createDefaultWeddingConfig", () => {
     expect(config.couple.monogramStyle).toBe("classic");
     expect(config.hero.city).toBe("Cd. Juárez");
     expect(config.hero.eyebrow).toBe("Nuestra boda");
+    expect(config.verse.reference).toBe("1 Corintios 13:4-7");
+    expect(config.galleryLayout).toBe("carousel");
+    expect(config.sections.verse).toBe(true);
     expect(config.sections.rsvp).toBe(true);
     expect(config.gallery).toEqual([]);
   });

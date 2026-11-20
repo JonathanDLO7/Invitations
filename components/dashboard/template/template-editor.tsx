@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  galleryLayouts,
   weddingConfigSchema,
   type WeddingConfig,
 } from "@/lib/templates/wedding-classic/schema";
@@ -57,6 +58,7 @@ const sectionIds: Record<string, string> = {
   Música: "section-musica",
   Hero: "section-hero",
   Historia: "section-historia",
+  "Versículo": "section-versiculo",
   Galería: "section-galeria",
   Itinerario: "section-itinerario",
   "Código de vestimenta": "section-vestimenta",
@@ -72,6 +74,7 @@ const sectionLinks = [
   { label: "Música", id: "section-musica" },
   { label: "Hero", id: "section-hero" },
   { label: "Historia", id: "section-historia" },
+  { label: "Versículo", id: "section-versiculo" },
   { label: "Galería", id: "section-galeria" },
   { label: "Itinerario", id: "section-itinerario" },
   { label: "Vestimenta", id: "section-vestimenta" },
@@ -84,7 +87,9 @@ const sectionByRoot: Record<string, string> = {
   couple: "section-festejados",
   hero: "section-hero",
   story: "section-historia",
+  verse: "section-versiculo",
   gallery: "section-galeria",
+  galleryLayout: "section-galeria",
   itinerary: "section-itinerario",
   dressCode: "section-vestimenta",
   gifts: "section-regalos",
@@ -107,6 +112,9 @@ const fieldLabels: Record<string, string> = {
   eyebrow: "etiqueta superior",
   title: "título",
   body: "texto",
+  text: "texto",
+  reference: "referencia",
+  galleryLayout: "diseño de galería",
   src: "imagen",
   alt: "descripción",
   time: "hora",
@@ -158,6 +166,7 @@ function describeIssues(error: ZodError): ConfigIssue[] {
     if (root === "couple") label = `Festejados · ${fieldLabel}`;
     if (root === "hero") label = `Hero · ${fieldLabel}`;
     if (root === "story") label = `Historia · ${fieldLabel}`;
+    if (root === "verse") label = `Versículo · ${fieldLabel}`;
     if (root === "gallery") {
       label = `Galería · imagen ${index !== null ? index + 1 : ""} (${fieldLabel})`;
     }
@@ -330,6 +339,14 @@ export function TemplateEditor({
 
   function updateFooter(patch: Partial<WeddingConfig["footer"]>) {
     setConfig((current) => ({ ...current, footer: { ...current.footer, ...patch } }));
+  }
+
+  function updateVerse(patch: Partial<WeddingConfig["verse"]>) {
+    setConfig((current) => ({ ...current, verse: { ...current.verse, ...patch } }));
+  }
+
+  function updateGalleryLayout(layout: WeddingConfig["galleryLayout"]) {
+    setConfig((current) => ({ ...current, galleryLayout: layout }));
   }
 
   function updateSection(key: keyof WeddingConfig["sections"], value: boolean) {
@@ -895,6 +912,50 @@ export function TemplateEditor({
       </EditorSection>
 
       <EditorSection
+        title="Versículo"
+        description="Texto bíblico que se muestra después de Historia y antes de la galería."
+        toggle={
+          <Toggle
+            id="section-verse"
+            label="Mostrar"
+            checked={config.sections.verse}
+            onChange={(checked) => updateSection("verse", checked)}
+          />
+        }
+      >
+        {config.sections.verse ? (
+          <div className="space-y-5">
+            <FormField htmlFor="verseText" label="Texto" required>
+              <Textarea
+                id="verseText"
+                value={config.verse.text}
+                onChange={(event) => updateVerse({ text: event.target.value })}
+                rows={6}
+              />
+            </FormField>
+            <FormField
+              htmlFor="verseReference"
+              label="Referencia"
+              hint="Ej. 1 Corintios 13:4-7"
+              required
+            >
+              <Input
+                id="verseReference"
+                value={config.verse.reference}
+                onChange={(event) => updateVerse({ reference: event.target.value })}
+                maxLength={80}
+                className="h-10"
+              />
+            </FormField>
+          </div>
+        ) : (
+          <p className="text-sm text-admin-muted">
+            Activa el versículo para mostrar la sección bíblica.
+          </p>
+        )}
+      </EditorSection>
+
+      <EditorSection
         title="Galería"
         description="Fotos de los festejados o del evento."
         toggle={
@@ -906,6 +967,27 @@ export function TemplateEditor({
           />
         }
       >
+        <div className="space-y-2">
+          <Label>Diseño de la galería</Label>
+          <div className="flex flex-wrap gap-2">
+            {galleryLayouts.map((layout) => (
+              <Button
+                key={layout}
+                type="button"
+                size="sm"
+                variant={config.galleryLayout === layout ? "default" : "outline"}
+                onClick={() => updateGalleryLayout(layout)}
+              >
+                {layout === "carousel" ? "Carrusel" : "Cuadrícula"}
+              </Button>
+            ))}
+          </div>
+          <p className="text-xs text-admin-muted">
+            En carrusel se ven 3 fotos en desktop, 2 en tablet y 1 en móvil; rota
+            automáticamente y puedes usar flechas o miniaturas. En cualquier diseño, haz clic en
+            una foto para verla completa y cambiar entre todas.
+          </p>
+        </div>
         <div className="space-y-4">
           {config.gallery.map((image, index) => (
             <div

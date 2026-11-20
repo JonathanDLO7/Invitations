@@ -26,10 +26,28 @@ export async function generateMetadata({
   const names = config.couple.secondName
     ? `${config.couple.firstName} & ${config.couple.secondName}`
     : config.couple.firstName;
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+  const title = `${names} · ${event.title}`;
+  const description = `Acompáñanos a celebrar ${event.title}.`;
 
   return {
-    title: `${names} · ${event.title}`,
-    description: `Acompáñanos a celebrar ${event.title}.`,
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "es_MX",
+      siteName: "Invitaciones",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
