@@ -7,6 +7,7 @@ import { NavPending } from "../nav-pending";
 
 const tabs = [
   { segment: "/guests", label: "Invitados" },
+  { segment: "/design", label: "Diseño" },
   { segment: "/reports", label: "Reportes" },
 ];
 

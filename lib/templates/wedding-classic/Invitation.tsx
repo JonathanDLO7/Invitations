@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { InvitationEvent, InvitationGuest } from "@/lib/templates/types";
 import type { WeddingConfig } from "@/lib/templates/wedding-classic/schema";
 import { capitalize, formatEventDate } from "@/lib/format";
-import { paletteToCssVars } from "@/lib/templates/wedding-classic/palette";
+import { paletteToCssVars, toneSurfaces } from "@/lib/templates/wedding-classic/palette";
 import { resolveMonogram } from "@/lib/templates/wedding-classic/monogram";
 import {
   resolveSectionTones,
@@ -78,7 +78,7 @@ export function WeddingInvitation({
   }
   if (sections.rsvp) visibleSectionKeys.push("rsvp");
 
-  const sectionTones = resolveSectionTones(visibleSectionKeys);
+  const sectionTones = resolveSectionTones(visibleSectionKeys, toneSurfaces(config.palette));
 
   const content = (
     <>

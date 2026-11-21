@@ -402,6 +402,33 @@ export type Database = {
           },
         ]
       }
+      palette_presets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          palette: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          palette: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          palette?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -486,6 +513,10 @@ export type Database = {
         Returns: Json
       }
       undo_checkin: { Args: { p_checkin_id: string }; Returns: Json }
+      update_event_palette: {
+        Args: { p_event_id: string; p_palette: Json }
+        Returns: undefined
+      }
     }
     Enums: {
       checkin_method: "qr" | "manual"

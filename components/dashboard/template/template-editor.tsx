@@ -24,24 +24,24 @@ import {
 import { isYouTubeUrl } from "@/lib/templates/music";
 import { cn } from "@/lib/utils";
 import {
-  contrastRatio,
-  defaultPalette,
-  palettePresets,
-  paletteRoles,
   paletteToCssVars,
-  palettesEqual,
   type Palette,
+  type PalettePresetOption,
 } from "@/lib/templates/wedding-classic/palette";
 import { initialActionState, type ActionState } from "@/lib/validation/common";
 import { FormField } from "../form-field";
 import { AudioUploader } from "./audio-uploader";
 import { ImageUploader } from "./image-uploader";
+import { PaletteEditor } from "./palette-editor";
 
 type TemplateEditorProps = {
   eventId: string;
   initialConfig: WeddingConfig;
   wasInvalid: boolean;
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
+  presets: PalettePresetOption[];
+  createPresetAction: (name: string, palette: Palette) => Promise<ActionState>;
+  deletePresetAction: (id: string) => Promise<ActionState>;
 };
 
 type SectionProps = {
@@ -231,86 +231,14 @@ function Toggle({
   );
 }
 
-function PaletteColorField({
-  label,
-  description,
-  value,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <div className="flex items-center gap-2">
-        <input
-          type="color"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={`Color ${label}`}
-          className="h-10 w-12 cursor-pointer rounded-lg border border-input bg-transparent p-1"
-        />
-        <Input
-          key={value}
-          defaultValue={value}
-          onBlur={(event) => {
-            const next = event.target.value.trim();
-            if (/^#[0-9a-fA-F]{6}$/.test(next)) {
-              onChange(next);
-            } else {
-              event.target.value = value;
-            }
-          }}
-          className="h-10 font-mono text-xs"
-          aria-label={`Hex ${label}`}
-        />
-      </div>
-      <p className="text-[0.65rem] text-admin-muted-foreground">{description}</p>
-    </div>
-  );
-}
-
-function ContrastSummary({ palette }: { palette: Palette }) {
-  const checks = [
-    { label: "Acento", value: contrastRatio(palette.accent, palette.background) },
-    { label: "Texto", value: contrastRatio(palette.ink, palette.background) },
-    { label: "Texto secundario", value: contrastRatio(palette.muted, palette.background) },
-  ];
-  const low = checks.filter((check) => check.value < 4.5);
-
-  return (
-    <div className="rounded-xl border border-admin-border bg-white/60 p-3 text-xs">
-      <p className="text-admin-muted-foreground">Contraste sobre el fondo:</p>
-      <div className="mt-2 flex flex-wrap gap-3">
-        {checks.map((check) => (
-          <span
-            key={check.label}
-            className={check.value >= 4.5 ? "text-sage-dark" : "text-destructive"}
-          >
-            {check.label}: {check.value.toFixed(2)}:1
-          </span>
-        ))}
-      </div>
-      {low.length > 0 ? (
-        <p className="mt-2 text-destructive">
-          Contraste bajo en {low.map((check) => check.label).join(", ")}. Ajusta esos colores
-          para mejor legibilidad.
-        </p>
-      ) : (
-        <p className="mt-2 text-sage-dark">Contraste AA correcto en textos.</p>
-      )}
-    </div>
-  );
-}
-
 export function TemplateEditor({
   eventId,
   initialConfig,
   wasInvalid,
   action,
+  presets,
+  createPresetAction,
+  deletePresetAction,
 }: TemplateEditorProps) {
   const [config, setConfig] = useState<WeddingConfig>(initialConfig);
   const [state, formAction, pending] = useActionState(action, initialActionState);
@@ -323,10 +251,6 @@ export function TemplateEditor({
 
   function updateHero(patch: Partial<WeddingConfig["hero"]>) {
     setConfig((current) => ({ ...current, hero: { ...current.hero, ...patch } }));
-  }
-
-  function updatePalette(patch: Partial<Palette>) {
-    setConfig((current) => ({ ...current, palette: { ...current.palette, ...patch } }));
   }
 
   function updateIntro(patch: Partial<WeddingConfig["intro"]>) {
@@ -662,45 +586,16 @@ export function TemplateEditor({
 
       <EditorSection
         title="Paleta"
-        description="Colores de la invitación. Solo afecta la invitación, no el panel."
+        description="Colores de la invitación y del correo. No afecta al panel."
       >
-        <div className="flex flex-wrap items-center gap-2">
-          {palettePresets.map((preset) => (
-            <Button
-              key={preset.key}
-              type="button"
-              size="sm"
-              variant={palettesEqual(config.palette, preset.palette) ? "default" : "outline"}
-              onClick={() => setConfig((current) => ({ ...current, palette: preset.palette }))}
-            >
-              {preset.name}
-            </Button>
-          ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => setConfig((current) => ({ ...current, palette: defaultPalette }))}
-          >
-            Restablecer
-          </Button>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          {paletteRoles.map((role) => (
-            <PaletteColorField
-              key={role.key}
-              label={role.label}
-              description={role.description}
-              value={config.palette[role.key]}
-              onChange={(value) =>
-                updatePalette({ [role.key]: value } as Partial<Palette>)
-              }
-            />
-          ))}
-        </div>
-
-        <ContrastSummary palette={config.palette} />
+        <PaletteEditor
+          palette={config.palette}
+          onChange={(palette) => setConfig((current) => ({ ...current, palette }))}
+          presets={presets}
+          canManagePresets
+          onCreatePreset={createPresetAction}
+          onDeletePreset={deletePresetAction}
+        />
       </EditorSection>
 
       <EditorSection

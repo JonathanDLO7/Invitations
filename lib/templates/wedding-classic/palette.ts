@@ -131,6 +131,46 @@ export function palettesEqual(a: Palette, b: Palette) {
   return (Object.keys(a) as Array<keyof Palette>).every((key) => a[key] === b[key]);
 }
 
+export type PalettePresetOption = {
+  id: string;
+  name: string;
+  palette: Palette;
+  builtin: boolean;
+};
+
+export type ToneSurfaces = {
+  base: string;
+  cream: string;
+  soft: string;
+  tint: string;
+  dark: string;
+};
+
+export function mixHex(from: string, to: string, weight: number) {
+  const ratio = Math.min(1, Math.max(0, weight));
+  const channels = (hex: string) =>
+    [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+  const fromChannels = channels(from);
+  const toChannels = channels(to);
+
+  return `#${fromChannels
+    .map((channel, index) =>
+      Math.round(channel * (1 - ratio) + toChannels[index] * ratio),
+    )
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+export function toneSurfaces(palette: Palette): ToneSurfaces {
+  return {
+    base: palette.background,
+    cream: palette.cream,
+    soft: palette.soft,
+    tint: mixHex(palette.background, palette.accentDark, 0.2),
+    dark: palette.accentDark,
+  };
+}
+
 export function paletteToCssVars(palette: Palette): Record<string, string> {
   return {
     "--color-ivory": palette.background,
@@ -141,6 +181,7 @@ export function paletteToCssVars(palette: Palette): Record<string, string> {
     "--color-gold": palette.gold,
     "--color-ink": palette.ink,
     "--color-muted": palette.muted,
+    "--tone-tint": toneSurfaces(palette).tint,
   };
 }
 

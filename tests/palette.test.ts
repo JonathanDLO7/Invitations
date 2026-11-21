@@ -6,6 +6,7 @@ import {
   defaultPalette,
   paletteToCssVars,
   palettePresets,
+  toneSurfaces,
   verdePalette,
   winePalette,
 } from "@/lib/templates/wedding-classic/palette";
@@ -22,6 +23,7 @@ describe("paletteToCssVars", () => {
       "--color-gold": champagnePalette.gold,
       "--color-ink": champagnePalette.ink,
       "--color-muted": champagnePalette.muted,
+      "--tone-tint": toneSurfaces(champagnePalette).tint,
     });
   });
 });

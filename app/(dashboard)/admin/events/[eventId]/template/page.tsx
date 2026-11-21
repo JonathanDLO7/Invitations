@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/guard";
 import { getEventConfig, parseWeddingConfig } from "@/lib/events/mapper";
+import {
+  createPalettePresetAction,
+  deletePalettePresetAction,
+} from "@/lib/events/palette-actions";
+import { getSharedPalettePresets } from "@/lib/events/presets";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { EventLocationsForm } from "@/components/dashboard/events/event-locations-form";
@@ -27,6 +32,7 @@ export default async function EventTemplatePage({
 
   const config = getEventConfig(event);
   const wasInvalid = parseWeddingConfig(event.template_config) === null;
+  const presets = await getSharedPalettePresets(supabase);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -51,6 +57,9 @@ export default async function EventTemplatePage({
           initialConfig={config}
           wasInvalid={wasInvalid}
           action={saveTemplateConfigAction}
+          presets={presets}
+          createPresetAction={createPalettePresetAction}
+          deletePresetAction={deletePalettePresetAction}
         />
       </div>
     </div>

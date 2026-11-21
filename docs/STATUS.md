@@ -3,8 +3,8 @@
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
 **Última actualización:** 2026-11-20
-**Fase activa:** Rediseño del dashboard y reportes
-**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. La plantilla incluye monogramas, tonos automáticos y música directa. El dashboard admin/cliente se simplificó, reportes tiene un layout administrativo con progreso y la exportación Excel se genera por ruta con formato profesional. Falta QA visual y configurar Resend.
+**Fase activa:** Diseño de paleta, presets y portal del cliente
+**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. La plantilla incluye monogramas, tonos automáticos y música directa. Correos por tipo de evento, presets de paleta (5 built-in) y preview de WhatsApp vía Open Graph. El cliente ya puede elegir la paleta de su evento desde Diseño usando los presets compartidos. Falta aplicar la migración Fase 8 (token inválido), QA visual y configurar Resend.
 
 ## Progreso por fase
 
@@ -168,18 +168,26 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - `app/i/[token]/opengraph-image.tsx` genera una imagen 1200×630 con la paleta del evento para el preview de WhatsApp.
   - Metadata de `/i/[token]` con `metadataBase`, `openGraph`, `twitter: summary_large_image` y `robots: noindex/nofollow`.
   - El preview no incluye datos del invitado (solo evento) por privacidad.
+- Tonos, presets y portal de diseño (2026-11-20):
+  - `resolveSectionTones` ahora usa las superficies de la paleta y exige contraste mínimo 1.12:1 entre secciones; agrega `tint` y `soft` a opacidad completa.
+  - `toneSurfaces`/`mixHex` y `--tone-tint` en `paletteToCssVars`; tests para las 5 paletas y paletas planas.
+  - Migración `phase8_palette_presets`: tabla `palette_presets` (RLS staff) y RPC `update_event_palette` (valida acceso + 8 hex, solo toca `template_config.palette`).
+  - `PaletteEditor` compartido: presets built-in + compartidos, guardar/borrar presets (admin/staff) y resumen de contraste.
+  - Portal del cliente: pestaña **Diseño** (`/cliente/[eventId]/design`), guardado de paleta y vista previa (`/cliente/[eventId]/preview`).
 
 ## Siguiente
 
-1. QA visual en navegador (desktop/móvil) del nuevo dashboard, reportes, check-in y portal del cliente.
-2. Probar la exportación Excel desde un evento real: abrir en Excel/Google Sheets y revisar hojas, filtros y estilos.
-3. Comparar navegación en `pnpm dev` vs `pnpm build && pnpm start`; confirmar skeletons y cache corto.
-4. QA de plantilla: monogramas, tonos al ocultar secciones, centrado de únicos y música.
-5. QA de versículo y galería: carrusel 3/2/1 con autoplay y pausa, flechas, swipe, miniaturas, modal con teclado, cuadrícula y una sola foto.
-6. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
-6. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
-7. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
-8. Agregar CI y conectar repo Git cuando esté disponible.
+1. Aplicar la migración `phase8_palette_presets` y regenerar tipos (bloqueado por `SUPABASE_ACCESS_TOKEN` inválido).
+2. QA de tonos de sección en las 5 paletas y de la pestaña **Diseño** del cliente (guardar, presets compartidos y vista previa).
+3. QA visual en navegador (desktop/móvil) del nuevo dashboard, reportes, check-in y portal del cliente.
+4. Probar la exportación Excel desde un evento real: abrir en Excel/Google Sheets y revisar hojas, filtros y estilos.
+5. Comparar navegación en `pnpm dev` vs `pnpm build && pnpm start`; confirmar skeletons y cache corto.
+6. QA de plantilla: monogramas, tonos al ocultar secciones, centrado de únicos y música.
+7. QA de versículo y galería: carrusel 3/2/1 con autoplay y pausa, flechas, swipe, miniaturas, modal con teclado, cuadrícula y una sola foto.
+8. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
+9. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
+10. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
+11. Agregar CI y conectar repo Git cuando esté disponible.
 
 ## Notas técnicas
 
@@ -201,7 +209,10 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 - `couple.monogramStyle` (`classic`, `botanical`, `stacked`) define el monograma del sello y del pie; `classic` es el default para configuraciones anteriores.
 - `verse` y `sections.verse` controlan la sección bíblica; el texto y la referencia son editables y el default es 1 Corintios 13:4-7.
 - `galleryLayout` admite `carousel` y `grid`; el carrusel es el default y muestra 3/2/1 fotos con rotación automática. El modal de fotos usa el `Dialog` de Radix, precarga las imágenes y ofrece miniaturas.
-- Los fondos de las secciones se calculan con `resolveSectionTones` a partir de las secciones visibles; no volver a fijar `bg-*` en cada sección sin actualizar el helper.
+- Los fondos de las secciones se calculan con `resolveSectionTones(visibleKeys, toneSurfaces(palette))`; exige contraste mínimo `1.12:1` entre secciones y usa `tint` (`--tone-tint`) como respaldo. No volver a fijar `bg-*` en cada sección sin actualizar el helper.
+- `soft` se aplica con `bg-sand` a opacidad completa; `tint` usa `bg-[var(--tone-tint)]`.
+- Los presets compartidos viven en `palette_presets` (nombre único, RLS: lectura autenticada, escritura staff). Los built-in siguen en `palettePresets`.
+- El cliente solo puede modificar `template_config.palette` mediante la RPC `update_event_palette`; no se amplió la RLS de `events`. Sus colores quedan en su evento y no se guardan como preset.
 - Las ubicaciones siguen en columnas de `events`; la tarjeta de Plantilla y Editar evento escriben la misma fuente.
 - El dashboard usa `staleTimes` con 15 s para navegación dinámica; si se necesita dato inmediato, recargar o volver a entrar.
 - La exportación XLSX/CSV vive en `GET /api/events/[eventId]/reports/export?format=` y no usa server actions ni base64 en el cliente.
@@ -220,6 +231,7 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 ## Bloqueos / decisiones abiertas
 
 - **Git no está instalado** en el entorno actual; el repo aún no se inicializó.
+- **`SUPABASE_ACCESS_TOKEN` inválido (HTTP 401):** la migración `phase8_palette_presets` no se aplicó. Actualizar el PAT en `.env.local` y correr `pnpm db:push:api` + `pnpm db:types`. Los tipos se agregaron a mano para mantener `typecheck` en verde.
 - **Resend**: falta cuenta, API key y dominio/remitente verificado para envío real. Mientras tanto se usa `NOTIFICATIONS_DRY_RUN=true`.
 - **Invitado existente**: Familia Ortiz necesita pegar su link actual (o regenerarlo) para habilitar email/WhatsApp y recordatorios.
 - Definir dominio final de producción y dominio de invitaciones.
@@ -252,3 +264,4 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-11-20 | Docs pruebas locales | Flujo de pruebas con Resend sandbox, WhatsApp click-to-chat y links por LAN documentado en `docs/ENV.md`. |
 | 2026-11-20 | Correos por tipo | Frase por tipo de evento, badge del invitado y tests de emails. |
 | 2026-11-20 | Paletas + OG | Presets beige/wine/verde y preview Open Graph para links de WhatsApp. |
+| 2026-11-20 | Tonos + Diseño | Tonos conscientes de paleta, presets compartidos y pestaña Diseño del cliente (migración pendiente por token). |
