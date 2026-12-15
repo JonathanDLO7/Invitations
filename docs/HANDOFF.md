@@ -1,7 +1,7 @@
 # Handoff — próxima sesión
 
 > Documento de continuidad. Leer junto con `docs/STATUS.md` y `AGENTS.md`.
-> Última actualización: 2026-12-07 (Fase 7, usuarios, plantilla Moderna y recuperación de contraseña).
+> Última actualización: 2026-12-14 (responsive, PWA, asignación de clientes y plantilla Editorial).
 
 ## Prompt listo para copiar
 
@@ -167,6 +167,21 @@ Reglas clave:
 - Plantilla de importación Excel estática y por evento (grupos/mesas) + evento XV demo con QR.
 - Rediseño **color-block** de la plantilla Moderna: secciones propias, orden distinto y variantes `modern` en Countdown/Galería/RSVP; Clásica intacta.
 
+### Extras 2026-12-14
+- Shell responsive: sidebar sticky colapsable con cookie, drawer móvil `Sheet` en portal (sin solapamiento con el header), safe areas y `min-w-0`.
+- Botones/inputs/selects/tabs/diálogos renovados con objetivos táctiles de 44 px en móvil; login y recuperación actualizados.
+- Listas de clientes, eventos e invitados con tarjetas móviles; reportes e importación con scroll horizontal seguro.
+- Usuarios: el cliente por defecto ya no es la demo (se prioriza la boda y los no-demo); el selector es controlado y reasignar un cliente desvincula el anterior y retira accesos `event_members` de rol cliente.
+- Plantilla **Editorial** (`editorial`) agregada y migración `phase9_editorial_template` aplicada. Clásica y Moderna siguen intactas; la selección de plantilla aparece automáticamente en Nuevo/Editar evento.
+- PWA: manifest, iconos, service worker, pantalla offline, aviso de actualización e instalación (con instrucciones iOS). No cachea rutas privadas ni tokens.
+- QA pendiente en dispositivo real: drawer móvil, modo standalone iOS/Android, instalación y aviso de actualización.
+
+### Extras 2026-12-14 (catálogo e importación)
+- Catálogo `/admin/templates` con tarjetas, uso por plantilla, preview demo real por plantilla y CTA para crear evento con plantilla preseleccionada.
+- Cambio de plantilla de un evento desde **Plantilla → Cambiar plantilla**, conservando toda la configuración; selector de Ajustes corregido y validado en servidor. Filtro por plantilla en Eventos.
+- Importación de invitados corregida (sin `encType` manual en form con server action) y wizard guiado de 3 pasos con archivo validado, resumen previo, confirmación y descarga de links.
+- QA pendiente en navegador: probar cambio de plantilla desde la UI y flujo completo de importación con CSV/XLSX.
+
 ### Roadmap acordado (siguiente)
 1. Mesas con capacidad y asignación (`event_tables` + `guests.table_id`).
 2. Email de confirmación al invitado + recordatorios a seleccionados + `.ics`.
@@ -213,14 +228,17 @@ pnpm test:load            # prueba de carga (usa TEST_TOKEN)
 - Rate limiting: `lib/security/rate-limit.ts` (memoria + Upstash opcional). No guardes tokens en las claves: usa `hashRateKey`.
 - Observabilidad: `reportError` en `lib/observability/logger.ts` sanea PII; conecta Sentry con `setErrorReporter`.
 - Usuarios: `/admin/settings/users` usa `requireAdmin()`, contraseña temporal y reglas en `lib/users/rules.ts`.
-- Plantillas: `getInvitationComponent(template_key)`; claves `wedding-classic` (Clásica) y `event-generic` (Moderna).
+- Plantillas: `TemplateInvitation` resuelve por `templateRegistry`; claves `wedding-classic` (Clásica), `event-generic` (Moderna) y `editorial` (Editorial). Metadatos y nombres visibles en `lib/templates/catalog.ts`; catálogo en `/admin/templates` y preview demo en `/admin/templates/[key]/preview`.
+- Importación: no poner `encType`/`method` manuales en `<form action={serverAction}>`; React los configura. El wizard usa validación local + preview del servidor y confirmación explícita.
+- PWA: `public/sw.js` solo cachea `/_next/static`, `/icons` y `/offline.html`; nunca agregar caché de HTML privado, `/api`, auth o `/i/[token]`. El registro solo corre en producción.
+- Usuarios: `pickDefaultClientId` en `lib/users/client-options.ts` prioriza cliente de boda/no-demo; `linkClientUserAction` reasigna y limpia el acceso anterior.
 - Recuperación: `/forgot-password` → `/auth/callback` → `/reset-password`; requiere redirect permitido en Supabase Auth.
 - CI: `.github/workflows/ci.yml` corre install, lint, typecheck, test y build en GitHub Actions (gratis en repo público).
 
 ## QA de la última sesión
 
-- 97 tests unitarios (20 archivos), incluyendo rate limiting, reglas de usuarios, plantillas, importación XLSX, exportación y emails.
-- `pnpm lint`, `pnpm typecheck` y `pnpm build` en verde (verificar al cerrar la sesión).
+- 106 tests unitarios (22 archivos), incluyendo asignación de clientes, catálogo/registro de plantillas, rate limiting, reglas de usuarios, importación XLSX, exportación y emails.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` en verde (2026-12-14).
 - Migración `phase8_palette_presets` confirmada y tipos regenerados.
 - QA manual pendiente en navegador (ver `docs/QA.md`): usuarios, invitación, plantillas Clásica/Moderna, check-in y reportes.
 

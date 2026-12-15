@@ -1203,7 +1203,7 @@ export function TemplateEditor({
         </div>
       </EditorSection>
 
-      <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-xl border border-admin-border bg-white/95 p-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex flex-col gap-3 rounded-2xl border border-admin-border bg-white/95 p-3 shadow-[0_18px_50px_-24px_rgba(23,32,26,0.45)] backdrop-blur sm:flex-row sm:flex-wrap sm:items-center">
         {clientIssues.length > 0 ? (
           <div
             role="alert"
@@ -1234,15 +1234,17 @@ export function TemplateEditor({
           <p className="text-xs font-medium text-sage-dark">Cambios guardados</p>
         ) : null}
 
-        <Button type="submit" disabled={pending} className="h-10 px-5">
-          {pending ? "Guardando..." : "Guardar cambios"}
-        </Button>
-        <Button asChild variant="outline" className="h-10 px-5">
-          <Link href={`/admin/events/${eventId}/preview`}>Ver preview</Link>
-        </Button>
-        <Button asChild variant="ghost" className="h-10 px-5">
-          <Link href={`/admin/events/${eventId}`}>Volver al evento</Link>
-        </Button>
+        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Button type="submit" loading={pending} className="w-full sm:w-auto">
+            {pending ? "Guardando..." : "Guardar cambios"}
+          </Button>
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link href={`/admin/events/${eventId}/preview`}>Ver preview</Link>
+          </Button>
+          <Button asChild variant="ghost" className="w-full sm:w-auto">
+            <Link href={`/admin/events/${eventId}`}>Volver al evento</Link>
+          </Button>
+        </div>
       </div>
     </form>
   );

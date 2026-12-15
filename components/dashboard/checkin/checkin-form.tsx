@@ -42,7 +42,7 @@ export function CheckinForm({
       <input type="hidden" name="guestId" value={guestId} />
       <input type="hidden" name="method" value={method} />
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="space-y-1.5">
           <label htmlFor="checkin-passes" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
             Pases a registrar
@@ -55,10 +55,10 @@ export function CheckinForm({
             value={value}
             onChange={(event) => setPasses(Number(event.target.value))}
             name="passes"
-            className="h-10 w-28"
+            className="w-full sm:w-28"
           />
         </div>
-        <Button type="submit" disabled={pending} className="h-10 px-5">
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
           {pending ? "Registrando..." : "Registrar check-in"}
         </Button>
       </div>

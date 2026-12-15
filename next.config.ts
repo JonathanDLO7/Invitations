@@ -15,6 +15,8 @@ const contentSecurityPolicy = [
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
 ].join("; ");
 
 const securityHeaders = [
@@ -30,7 +32,21 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+    ];
   },
   images: {
     dangerouslyAllowSVG: true,

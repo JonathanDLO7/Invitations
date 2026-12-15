@@ -5,18 +5,10 @@ import { requireEventAccess } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { EmptyState } from "@/components/dashboard/empty-state";
-import { RsvpStatusBadge } from "@/components/dashboard/status-badge";
+import { GuestList } from "@/components/dashboard/guests/guest-list";
 import { ClientEventTabs } from "@/components/dashboard/events/client-event-tabs";
 
 export default async function GuestsPage({
@@ -132,15 +124,14 @@ export default async function GuestsPage({
         ]}
       />
 
-      <form className="flex flex-wrap items-center gap-2 rounded-2xl border border-admin-border/80 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="min-w-52 flex-1">
+      <form className="grid gap-2 rounded-2xl border border-admin-border/80 bg-white p-3 shadow-[0_1px_2px_rgba(23,32,26,0.03)] sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+        <div className="min-w-0 sm:col-span-2 lg:min-w-52 lg:flex-1">
           <Input
             id="q"
             name="q"
             defaultValue={filters.q ?? ""}
             placeholder="Buscar por nombre, correo o teléfono"
             aria-label="Buscar invitados"
-            className="h-10"
           />
         </div>
         <select
@@ -148,7 +139,7 @@ export default async function GuestsPage({
           name="group"
           defaultValue={groupId}
           aria-label="Filtrar por grupo"
-          className="h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none"
+          className="h-11 w-full rounded-xl border border-input bg-white px-3 text-base outline-none focus-visible:border-primary/55 focus-visible:ring-4 focus-visible:ring-primary/10 sm:h-10 sm:text-sm lg:w-auto"
         >
           <option value="">Todos los grupos</option>
           {(groups ?? []).map((group) => (
@@ -162,21 +153,23 @@ export default async function GuestsPage({
           name="status"
           defaultValue={status}
           aria-label="Filtrar por estado"
-          className="h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none"
+          className="h-11 w-full rounded-xl border border-input bg-white px-3 text-base outline-none focus-visible:border-primary/55 focus-visible:ring-4 focus-visible:ring-primary/10 sm:h-10 sm:text-sm lg:w-auto"
         >
           <option value="">Todos los estados</option>
           <option value="pending">Pendiente</option>
           <option value="confirmed">Confirmado</option>
           <option value="declined">Declinado</option>
         </select>
-        <Button type="submit" variant="outline" className="h-10 px-4">
-          Filtrar
-        </Button>
-        {q || status || groupId ? (
-          <Button asChild variant="ghost" className="h-10 px-4">
-            <Link href={`/cliente/${event.id}/guests`}>Limpiar</Link>
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-1 lg:contents">
+          <Button type="submit" variant="outline" className="flex-1 lg:flex-none">
+            Filtrar
           </Button>
-        ) : null}
+          {q || status || groupId ? (
+            <Button asChild variant="ghost" className="flex-1 lg:flex-none">
+              <Link href={`/cliente/${event.id}/guests`}>Limpiar</Link>
+            </Button>
+          ) : null}
+        </div>
       </form>
 
       {filtered.length === 0 ? (
@@ -207,52 +200,12 @@ export default async function GuestsPage({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Invitado</TableHead>
-                <TableHead>Grupo / mesa</TableHead>
-                <TableHead>Pases</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Link</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((guest) => (
-                <TableRow key={guest.id}>
-                  <TableCell>
-                    <Link
-                      href={`/cliente/${event.id}/guests/${guest.id}`}
-                      className="font-semibold tracking-tight text-lg text-admin-ink hover:text-sage-dark"
-                    >
-                      {guest.full_name}
-                    </Link>
-                    <p className="text-xs text-admin-muted">{guest.email ?? guest.phone ?? "Sin contacto"}</p>
-                  </TableCell>
-                  <TableCell className="text-sm text-admin-muted">
-                    <p>{guest.group_id ? groupNames.get(guest.group_id) ?? "Grupo" : "Sin grupo"}</p>
-                    <p>{guest.table_name ?? "Sin mesa"}</p>
-                  </TableCell>
-                  <TableCell className="text-sm text-admin-ink">
-                    {guest.passes_confirmed} / {guest.passes_granted}
-                  </TableCell>
-                  <TableCell>
-                    <RsvpStatusBadge status={guest.rsvp_status} />
-                  </TableCell>
-                  <TableCell className="text-xs text-admin-muted">…{guest.token_hint}</TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-2">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/cliente/${event.id}/guests/${guest.id}`}>Ver</Link>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="overflow-hidden rounded-2xl border border-admin-border/80 bg-white shadow-[0_1px_2px_rgba(23,32,26,0.03)]">
+          <GuestList
+            guests={filtered}
+            groupNames={groupNames}
+            basePath={`/cliente/${event.id}/guests`}
+          />
         </div>
       )}
     </div>

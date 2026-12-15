@@ -65,9 +65,9 @@ export function ClientAccessManager({
 
   return (
     <div className="space-y-4">
-      <form action={formAction} className="flex flex-wrap items-end gap-2">
+      <form action={formAction} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
         <input type="hidden" name="eventId" value={eventId} />
-        <div className="min-w-56 flex-1 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <label htmlFor="client-email" className="text-[0.6rem] uppercase tracking-[0.2em] text-sage-dark">
             Correo del usuario
           </label>
@@ -77,10 +77,9 @@ export function ClientAccessManager({
             type="email"
             required
             placeholder="cliente@correo.com"
-            className="h-10"
           />
         </div>
-        <Button type="submit" disabled={pending} className="h-10 px-4">
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
           {pending ? "Asignando..." : "Asignar acceso"}
         </Button>
       </form>

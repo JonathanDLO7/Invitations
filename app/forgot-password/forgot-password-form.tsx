@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
 import { requestPasswordResetAction } from "@/lib/auth/password-actions";
 import { initialActionState } from "@/lib/validation/common";
 
@@ -16,7 +17,7 @@ export function ForgotPasswordForm() {
       <div>
         <label
           htmlFor="email"
-          className="block text-[0.65rem] font-medium uppercase tracking-[0.25em] text-sage"
+          className="block text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-sage"
         >
           Correo
         </label>
@@ -26,7 +27,7 @@ export function ForgotPasswordForm() {
           type="email"
           required
           autoComplete="email"
-          className="mt-2 w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
+          className="mt-2 h-12 w-full rounded-xl border border-gold/30 bg-ivory/80 px-4 text-base text-ink outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15"
           placeholder="tu@correo.com"
         />
         {state.fieldErrors?.email?.[0] ? (
@@ -47,16 +48,12 @@ export function ForgotPasswordForm() {
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-sage-dark px-6 py-3.5 text-[0.65rem] font-medium uppercase tracking-[0.28em] text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" loading={pending} className="w-full rounded-full bg-sage-dark hover:bg-ink">
         {pending ? "Enviando..." : "Enviar enlace"}
-      </button>
+      </Button>
 
       <p className="text-center text-xs text-taupe">
-        <Link href="/login" className="transition hover:text-ink">
+        <Link href="/login" className="inline-flex min-h-10 items-center transition hover:text-ink">
           Volver al acceso
         </Link>
       </p>

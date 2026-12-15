@@ -3,17 +3,19 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { UsersManager, type ManagedUser } from "@/components/dashboard/users/users-manager";
 import type { AppRole } from "@/lib/auth/roles";
+import { sortClientOptions, type ClientOption } from "@/lib/users/client-options";
 
 export default async function UsersSettingsPage() {
   const { supabase, user } = await requireAdmin();
   const admin = createAdminClient();
 
-  const [{ data: authData }, { data: profiles }, { data: clients }, { data: members }] =
+  const [{ data: authData }, { data: profiles }, { data: clients }, { data: members }, { data: events }] =
     await Promise.all([
       admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       supabase.from("profiles").select("id, role"),
       supabase.from("clients").select("id, name, user_id"),
       supabase.from("event_members").select("user_id"),
+      admin.from("events").select("client_id, event_type, status"),
     ]);
 
   const roleById = new Map<string, AppRole>();
@@ -34,6 +36,22 @@ export default async function UsersSettingsPage() {
     eventCount.set(member.user_id, (eventCount.get(member.user_id) ?? 0) + 1);
   }
 
+  const clientStats = new Map<
+    string,
+    { eventCount: number; hasWedding: boolean; hasActiveEvent: boolean }
+  >();
+  for (const event of events ?? []) {
+    const current = clientStats.get(event.client_id) ?? {
+      eventCount: 0,
+      hasWedding: false,
+      hasActiveEvent: false,
+    };
+    current.eventCount += 1;
+    if (event.event_type === "wedding") current.hasWedding = true;
+    if (event.status === "active") current.hasActiveEvent = true;
+    clientStats.set(event.client_id, current);
+  }
+
   const users: ManagedUser[] = (authData?.users ?? [])
     .map((candidate) => ({
       id: candidate.id,
@@ -48,9 +66,18 @@ export default async function UsersSettingsPage() {
     }))
     .sort((a, b) => a.email.localeCompare(b.email));
 
-  const clientOptions = (clients ?? [])
-    .map((client) => ({ id: client.id, name: client.name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const clientOptions: ClientOption[] = sortClientOptions(
+    (clients ?? []).map((client) => {
+      const stats = clientStats.get(client.id);
+      return {
+        id: client.id,
+        name: client.name,
+        eventCount: stats?.eventCount ?? 0,
+        hasWedding: stats?.hasWedding ?? false,
+        hasActiveEvent: stats?.hasActiveEvent ?? false,
+      };
+    }),
+  );
 
   return (
     <div className="space-y-6">

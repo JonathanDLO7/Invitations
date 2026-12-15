@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth/guard";
-import { templateRegistry } from "@/lib/templates";
+import { listTemplateCatalog } from "@/lib/templates/catalog";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EventTabs } from "@/components/dashboard/events/event-tabs";
 import { EventForm } from "@/components/dashboard/events/event-form";
@@ -29,7 +29,7 @@ export default async function EditEventPage({
     notFound();
   }
 
-  const templates = Object.values(templateRegistry).map((template) => ({
+  const templates = listTemplateCatalog().map((template) => ({
     key: template.key,
     name: template.name,
   }));

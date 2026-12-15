@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Mail, Phone, Plus } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
+import { getTemplateLabel } from "@/lib/templates/catalog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -123,7 +124,9 @@ export default async function ClientDetailPage({
                   <Badge variant={event.status === "active" ? "default" : "secondary"}>
                     {statusLabels[event.status]}
                   </Badge>
-                  <span className="text-xs text-sage-dark">{event.template_key}</span>
+                  <span className="text-xs font-medium text-sage-dark">
+                    {getTemplateLabel(event.template_key)}
+                  </span>
                 </div>
               </Link>
             ))}

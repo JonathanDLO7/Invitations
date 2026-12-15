@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { initialActionState, type ActionState } from "@/lib/validation/common";
+import { useActionState, useState } from "react";
 
 type ConfirmDeleteDialogProps = {
   id: string;
@@ -47,19 +47,21 @@ export function ConfirmDeleteDialog({
         </DialogHeader>
 
         {state.message && !state.ok ? (
-          <p className="text-sm text-destructive">{state.message}</p>
+          <p className="rounded-lg bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            {state.message}
+          </p>
         ) : null}
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Cancelar
           </Button>
-          <form action={formAction}>
+          <form action={formAction} className="contents sm:block">
             <input type="hidden" name="id" value={id} />
             {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />
             ))}
-            <Button type="submit" variant="destructive" disabled={pending}>
+            <Button type="submit" variant="destructive" disabled={pending} className="w-full sm:w-auto">
               {pending ? "Eliminando..." : "Sí, eliminar"}
             </Button>
           </form>

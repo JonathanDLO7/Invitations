@@ -169,7 +169,7 @@ export function EventLocationsForm({
         </section>
       </div>
 
-      <Button type="submit" disabled={pending} className="h-10 px-5">
+      <Button type="submit" loading={pending} className="w-full sm:w-auto">
         {pending ? "Guardando..." : "Guardar ubicaciones"}
       </Button>
     </form>

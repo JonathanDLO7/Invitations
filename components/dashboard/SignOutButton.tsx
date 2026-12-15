@@ -2,9 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
-export function SignOutButton() {
+export function SignOutButton({
+  compact = false,
+  className,
+}: {
+  compact?: boolean;
+  className?: string;
+}) {
   const router = useRouter();
 
   async function handleSignOut() {
@@ -14,14 +21,32 @@ export function SignOutButton() {
     router.refresh();
   }
 
+  if (compact) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={handleSignOut}
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión"
+        className={className}
+      >
+        <LogOut className="h-4 w-4" />
+      </Button>
+    );
+  }
+
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       onClick={handleSignOut}
-      className="inline-flex items-center gap-1.5 rounded-full border border-admin-border px-3 py-1.5 text-[0.6rem] font-medium uppercase tracking-[0.2em] text-admin-muted transition hover:border-admin-border/60 hover:text-admin-ink"
+      className={className ?? "w-full justify-start"}
     >
-      <LogOut className="h-3.5 w-3.5" />
-      Salir
-    </button>
+      <LogOut className="h-4 w-4" />
+      Cerrar sesión
+    </Button>
   );
 }

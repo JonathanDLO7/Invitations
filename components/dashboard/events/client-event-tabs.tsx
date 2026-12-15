@@ -16,7 +16,7 @@ export function ClientEventTabs({ eventId }: { eventId: string }) {
   const base = `/cliente/${eventId}`;
 
   return (
-    <div className="overflow-x-auto border-b border-admin-border">
+    <div className="scrollbar-none -mx-4 overflow-x-auto border-b border-admin-border px-4 sm:mx-0 sm:px-0">
       <nav className="flex min-w-max gap-1" aria-label="Secciones del evento">
         {tabs.map((tab) => {
           const href = `${base}${tab.segment}`;
@@ -28,7 +28,7 @@ export function ClientEventTabs({ eventId }: { eventId: string }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition",
+                "flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition sm:min-h-10",
                 active
                   ? "border-sage-dark text-admin-ink"
                   : "border-transparent text-admin-muted hover:border-slate-300 hover:text-admin-ink",

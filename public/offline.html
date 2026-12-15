@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#46533f" />
+    <title>Sin conexión · Invitaciones</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6f2;
+        --card: #fffdf8;
+        --ink: #17201a;
+        --muted: #65716a;
+        --sage: #46533f;
+        --gold: #b08d57;
+        --border: #e2e7df;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at top, rgba(176, 141, 87, 0.14), transparent 52%),
+          var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        width: min(100%, 420px);
+        text-align: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 36px 26px;
+        box-shadow: 0 30px 80px -56px rgba(23, 32, 26, 0.65);
+      }
+      .mark {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: var(--sage);
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 24px;
+        box-shadow: 0 10px 24px -16px rgba(70, 83, 63, 0.9);
+      }
+      .eyebrow {
+        margin: 0;
+        color: var(--sage);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 12px 0 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 34px;
+        font-weight: 400;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 14px auto 0;
+        max-width: 30ch;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      .actions {
+        margin-top: 26px;
+        display: grid;
+        gap: 10px;
+      }
+      button,
+      a {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button {
+        border: 1px solid var(--sage);
+        background: var(--sage);
+        color: #fff;
+      }
+      a {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--ink);
+      }
+      .note {
+        margin-top: 18px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">I</div>
+      <p class="eyebrow">Invitaciones</p>
+      <h1>Sin conexión</h1>
+      <p>
+        No pudimos conectarnos en este momento. Revisa tu red o vuelve a intentarlo cuando tengas
+        señal.
+      </p>
+      <div class="actions">
+        <button type="button" onclick="window.location.reload()">Reintentar</button>
+        <a href="/dashboard">Ir al panel</a>
+      </div>
+      <p class="note">Tus datos y los de tus invitados no se guardan sin conexión.</p>
+    </main>
+  </body>
+</html>

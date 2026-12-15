@@ -2,9 +2,9 @@
 
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
-**Última actualización:** 2026-12-07
-**Fase activa:** Fase 7 completada (hardening) + usuarios + segunda plantilla
-**Estado general:** Fases 1–4, 6 y 7 completas; Fase 5 en dry-run hasta configurar Resend. La migración Phase 8 quedó aplicada y los tipos regenerados. Se agregó rate limiting híbrido, logger/error boundaries, headers de seguridad, gestión de usuarios/roles (admin), segunda plantilla **Moderna** (`event-generic`) y recuperación de contraseña. Falta desplegar a Vercel con variables, dominio/redirects y QA manual; Resend sigue en dry-run/WhatsApp manual.
+**Última actualización:** 2026-12-14
+**Fase activa:** Fase 7 completada (hardening) + usuarios + segunda plantilla + deploy Vercel
+**Estado general:** Fases 1–4, 6 y 7 completas. La migración Phase 8 quedó aplicada y los tipos regenerados. Se agregó rate limiting híbrido, logger/error boundaries, headers de seguridad, gestión de usuarios/roles (admin), segunda plantilla **Moderna** (`event-generic`) y recuperación de contraseña. **Desplegado en Vercel** (producción: `https://invitations-vert-three.vercel.app`, proyecto `groundwork-s/invitations`) con variables en Production/Preview, repo GitHub conectado (rama `main`) y redirects de Supabase Auth configurados. Resend sigue en sandbox (`onboarding@resend.dev`, solo correo dueño) y WhatsApp click-to-chat; QA manual pendiente. **2026-12-14:** shell responsive con sidebar colapsable y drawer accesible, sistema de botones/controles renovado, asignación de clientes corregida (boda por defecto, demo al final y reasignación real), tercera plantilla **Editorial** (`editorial`) aplicada en DB y PWA instalable con offline básico.
 
 ## Progreso por fase
 
@@ -206,11 +206,28 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Variantes `modern` en `Countdown`, `Gallery`, `Rsvp` y `LiveRsvp`; comparten lógica y Clásica queda por defecto.
   - Orden nuevo: Hero → Countdown → Versículo → Historia → Galería → Itinerario → Ubicación → Vestimenta → Regalos → RSVP → Footer.
   - `modernToneScheme` y `resolveSectionTones` con esquema configurable para alternar tonos al ocultar secciones.
+- Responsive, UI y PWA (2026-12-14):
+  - `DashboardShell` en grid con sidebar sticky, modo expandido/riel persistido en cookie (`inv_sidebar_collapsed`) y contenido `min-w-0`; ya no hay compensación fija que se superponga.
+  - Drawer móvil con `Sheet` (Radix Dialog) en portal fuera del header con blur, bloqueo de scroll, foco atrapado, Escape/backdrop, cierre al navegar y safe areas.
+  - Botones, inputs, selects, textareas, badges, alerts, cards, tabs, diálogos y reportes renovados con objetivos táctiles de 44 px en puntero grueso; acciones de formulario apiladas en móvil.
+  - Listas de clientes, eventos e invitados muestran tarjetas en móvil y tablas en escritorio; filtros y tablas de reportes/importación con scroll horizontal seguro.
+  - `PageHeader`, `KpiCard`, `SummaryStrip`, `SectionCard`, `EmptyState`, login y recuperación alineados a la evolución sage/dorado.
+  - Usuarios: selector de cliente controlado con input oculto, demo ordenada al final y boda como opción por defecto para usuarios sin cliente; al cambiar de cliente se desvincula el anterior y se retiran sus `event_members` de rol `cliente`. Pruebas en `tests/user-client-options.test.ts`.
+  - Nueva plantilla **Editorial** (`lib/templates/editorial/`): hero de revista, cuenta regresiva propia, historia, versículo, itinerario, vestimenta, regalos, ubicaciones y footer propios; reutiliza Galería/RSVP con variante moderna y el sobre/música existentes. Clásica y Moderna no se modificaron. Registrada en `templateRegistry` y renderer por registro; migración `phase9_editorial_template` aplicada vía `db:push:api`.
+  - PWA: `app/manifest.ts`, iconos 192/512/maskable/apple-touch, `public/sw.js` versionado, `public/offline.html`, `PwaProvider` (registro solo en producción, aviso de actualización y prompt de instalación con instrucciones iOS), `worker-src`/`manifest-src` en CSP y headers `no-store` para `/sw.js`.
+  - El service worker solo cachea estáticos propios y la pantalla offline; no cachea HTML privado, `/api`, auth, Supabase, `Range` ni invitaciones `/i/[token]`.
+- Catálogo de plantillas e importación (2026-12-14):
+  - Catálogo admin/staff en `/admin/templates` con tarjetas visuales, uso por plantilla, vista previa demo real (`/admin/templates/[key]/preview`) y creación de evento con plantilla preseleccionada (`?template=clave`).
+  - `lib/templates/catalog.ts` centraliza metadatos, claves válidas y nombres visibles; lista de eventos, detalle de cliente y resumen de evento muestran el nombre de la plantilla.
+  - Cambio de plantilla desde la pestaña **Plantilla** del evento con `TemplateSwitcher` y acción `changeEventTemplateAction`; conserva `template_config` (textos, paleta, secciones, invitados y RSVP). El selector de Ajustes ahora es controlado con input oculto y se valida la clave en servidor.
+  - Filtro por plantilla en `/admin/events?template=...`.
+  - Importación de invitados: eliminado `encType` manual del form con server action (React lo gestiona) y wizard rediseñado en 3 pasos con plantilla recomendada del evento, selector/arrastre de archivo, validación local, resumen previo, confirmación explícita, panel de éxito y descarga destacada de links CSV.
+  - Pruebas: 106 unitarios (22 archivos), incluyendo cobertura del catálogo.
 
 ## Siguiente
 
-1. Desplegar a Vercel y cargar variables/secretos (Supabase, `GUEST_TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `QR_SIGNING_SECRET`; Upstash opcional).
-2. Configurar dominio https, `NEXT_PUBLIC_SITE_URL` y URLs de redirect en Supabase Auth (`/auth/callback`).
+1. ~~Desplegar a Vercel y cargar variables/secretos~~ Hecho (2026-12-14): proyecto `invitations` en equipo `groundwork-s`, repo `JonathanDLO7/Invitations` conectado en rama `main`, variables en Production/Preview, protección Vercel Auth solo en Preview.
+2. ~~Configurar dominio https, `NEXT_PUBLIC_SITE_URL` y URLs de redirect en Supabase Auth~~ Hecho (2026-12-14): URL de producción `https://invitations-vert-three.vercel.app`; Supabase Auth `site_url` y allow list actualizados (producción + localhost).
 3. QA manual según `docs/QA.md` (desktop/móvil): acceso, usuarios, invitación, plantillas Clásica/Moderna, check-in y reportes.
 4. Habilitar notificaciones del invitado existente (Familia Ortiz): pegar su link actual o regenerarlo.
 5. Probar Resend real: `RESEND_API_KEY`, `EMAIL_FROM` y `NOTIFICATIONS_DRY_RUN=false` ya están configurados; confirmar dominio/remitente verificado y enviar una prueba.
@@ -271,7 +288,8 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 
 ## Bloqueos / decisiones abiertas
 
-- **Git CLI no instalado** en este entorno; el repo remoto es público (`JonathanDLO7/Invitations`) y el CI vive en `.github/workflows/ci.yml`.
+- **Git CLI no instalado** en este entorno; el repo remoto es público (`JonathanDLO7/Invitations`), ya conectado a Vercel (`main`), y el CI vive en `.github/workflows/ci.yml`. Para futuros pushes desde esta PC usar GitHub Desktop o instalar Git.
+- **Vercel MCP**: configurado en OpenCode (`https://mcp.vercel.com`) pero requiere autenticación desde `/mcps` en OpenCode.
 - **Resend**: falta cuenta, API key y dominio/remitente verificado para envío real. Mientras tanto se usa `NOTIFICATIONS_DRY_RUN=true` y WhatsApp click-to-chat.
 - **Invitado existente**: Familia Ortiz necesita pegar su link actual (o regenerarlo) para habilitar email/WhatsApp y recordatorios.
 - Definir dominio final de producción y dominio de invitaciones.
@@ -310,3 +328,4 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-12-07 | Usuarios + plantilla | Gestión de usuarios/roles, plantilla Moderna (`event-generic`), recuperación de contraseña y CI. |
 | 2026-12-07 | XV + Excel | Paletas XV Rosa/Lila, plantillas XLSX de importación y evento XV demo con 3 invitados y QR. |
 | 2026-12-07 | Rediseño Moderna | Secciones propias color-block, orden distinto y variantes modernas en Countdown/Galería/RSVP. |
+| 2026-12-14 | Deploy Vercel | Vercel CLI + plugin/skills + MCP configurado (auth pendiente); proyecto `invitations` desplegado en producción; repo GitHub conectado; envs Production/Preview; protección solo Preview; Supabase Auth URLs actualizadas. |

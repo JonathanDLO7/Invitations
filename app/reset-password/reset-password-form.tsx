@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
 import { updatePasswordAction } from "@/lib/auth/password-actions";
 import { initialActionState } from "@/lib/validation/common";
+
+const fieldClass =
+  "mt-2 h-12 w-full rounded-xl border border-gold/30 bg-ivory/80 px-4 text-base text-ink outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15";
 
 export function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState(
@@ -16,7 +20,7 @@ export function ResetPasswordForm() {
       <div>
         <label
           htmlFor="password"
-          className="block text-[0.65rem] font-medium uppercase tracking-[0.25em] text-sage"
+          className="block text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-sage"
         >
           Nueva contraseña
         </label>
@@ -27,7 +31,7 @@ export function ResetPasswordForm() {
           required
           minLength={8}
           autoComplete="new-password"
-          className="mt-2 w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
+          className={fieldClass}
           placeholder="••••••••"
         />
         {state.fieldErrors?.password?.[0] ? (
@@ -38,7 +42,7 @@ export function ResetPasswordForm() {
       <div>
         <label
           htmlFor="confirm"
-          className="block text-[0.65rem] font-medium uppercase tracking-[0.25em] text-sage"
+          className="block text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-sage"
         >
           Confirmar contraseña
         </label>
@@ -49,7 +53,7 @@ export function ResetPasswordForm() {
           required
           minLength={8}
           autoComplete="new-password"
-          className="mt-2 w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
+          className={fieldClass}
           placeholder="••••••••"
         />
         {state.fieldErrors?.confirm?.[0] ? (
@@ -66,16 +70,12 @@ export function ResetPasswordForm() {
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-sage-dark px-6 py-3.5 text-[0.65rem] font-medium uppercase tracking-[0.28em] text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" loading={pending} className="w-full rounded-full bg-sage-dark hover:bg-ink">
         {pending ? "Guardando..." : "Guardar contraseña"}
-      </button>
+      </Button>
 
       <p className="text-center text-xs text-taupe">
-        <Link href="/login" className="transition hover:text-ink">
+        <Link href="/login" className="inline-flex min-h-10 items-center transition hover:text-ink">
           Volver al acceso
         </Link>
       </p>

@@ -33,7 +33,7 @@ export function ReportAttention({
   return (
     <SectionCard title="Requieren atención" description="Invitados confirmados sin check-in completo.">
       <Tabs defaultValue="pending">
-        <TabsList className="h-9 bg-admin-bg">
+        <TabsList className="bg-admin-bg">
           <TabsTrigger value="pending">Sin check-in ({noShows.length})</TabsTrigger>
           <TabsTrigger value="partial">Parciales ({incompleteGuests.length})</TabsTrigger>
         </TabsList>

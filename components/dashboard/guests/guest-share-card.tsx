@@ -63,7 +63,7 @@ export function GuestShareCard({
       : null;
 
   return (
-    <div className="space-y-3 rounded-xl border border-admin-border bg-white p-5">
+    <div className="min-w-0 space-y-3 rounded-2xl border border-admin-border/80 bg-white p-4 shadow-[0_1px_2px_rgba(23,32,26,0.03)] sm:p-5">
       <p className="text-[0.6rem] font-medium uppercase tracking-[0.28em] text-sage-dark">
         Compartir y notificar
       </p>
@@ -79,15 +79,15 @@ export function GuestShareCard({
       ) : null}
 
       {whatsappInvite ? (
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" className="h-10 px-4">
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
             <a href={whatsappInvite} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="h-4 w-4" />
               Compartir por WhatsApp
             </a>
           </Button>
           {whatsappReminder ? (
-            <Button asChild variant="ghost" className="h-10 px-4">
+            <Button asChild variant="ghost" className="w-full sm:w-auto">
               <a href={whatsappReminder} target="_blank" rel="noopener noreferrer">
                 Recordar por WhatsApp
               </a>

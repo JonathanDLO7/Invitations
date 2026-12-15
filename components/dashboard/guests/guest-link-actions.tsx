@@ -52,7 +52,7 @@ export function GuestLinkActions({
       <form action={formAction}>
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="guestId" value={guestId} />
-        <Button type="submit" variant="outline" disabled={pending} className="h-10 px-4">
+        <Button type="submit" variant="outline" loading={pending} className="w-full sm:w-auto">
           {pending ? "Generando..." : "Regenerar enlace"}
         </Button>
       </form>

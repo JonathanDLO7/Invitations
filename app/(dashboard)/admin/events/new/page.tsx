@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/guard";
-import { templateRegistry } from "@/lib/templates";
+import { listTemplateCatalog } from "@/lib/templates/catalog";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { EventForm } from "@/components/dashboard/events/event-form";
@@ -9,9 +9,9 @@ import { createEventAction } from "../actions";
 export default async function NewEventPage({
   searchParams,
 }: {
-  searchParams: Promise<{ clientId?: string }>;
+  searchParams: Promise<{ clientId?: string; template?: string }>;
 }) {
-  const { clientId } = await searchParams;
+  const { clientId, template } = await searchParams;
   const { supabase } = await requireStaff();
 
   const { data: clients } = await supabase
@@ -36,15 +36,18 @@ export default async function NewEventPage({
     );
   }
 
-  const templates = Object.values(templateRegistry).map((template) => ({
-    key: template.key,
-    name: template.name,
+  const templates = listTemplateCatalog().map((item) => ({
+    key: item.key,
+    name: item.name,
   }));
 
   const selectedClient =
     clientId && clients?.some((client) => client.id === clientId)
       ? clientId
       : clients?.[0]?.id;
+  const selectedTemplate = templates.some((item) => item.key === template)
+    ? template
+    : templates[0]?.key;
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -59,7 +62,7 @@ export default async function NewEventPage({
           action={createEventAction}
           clients={clients ?? []}
           templates={templates}
-          initial={{ client_id: selectedClient }}
+          initial={{ client_id: selectedClient, template_key: selectedTemplate }}
           submitLabel="Crear evento"
           cancelHref={selectedClient ? `/admin/clients/${selectedClient}` : "/admin/events"}
         />

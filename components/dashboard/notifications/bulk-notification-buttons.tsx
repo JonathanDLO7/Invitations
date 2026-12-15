@@ -45,23 +45,23 @@ export function BulkNotificationButtons({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
         <form action={inviteAction}>
           <input type="hidden" name="eventId" value={eventId} />
-          <Button type="submit" variant="outline" disabled={invitePending} className="h-10 px-4">
+          <Button type="submit" variant="outline" loading={invitePending} className="w-full sm:w-auto">
             <Mail className="h-4 w-4" />
             {invitePending ? "Enviando..." : "Enviar invitaciones"}
           </Button>
         </form>
         <form action={reminderAction}>
           <input type="hidden" name="eventId" value={eventId} />
-          <Button type="submit" variant="outline" disabled={reminderPending} className="h-10 px-4">
+          <Button type="submit" variant="outline" loading={reminderPending} className="w-full sm:w-auto">
             <BellRing className="h-4 w-4" />
             {reminderPending ? "Enviando..." : "Enviar recordatorios"}
           </Button>
         </form>
         <form action={queueAction}>
-          <Button type="submit" variant="ghost" disabled={queuePending} className="h-10 px-4">
+          <Button type="submit" variant="ghost" loading={queuePending} className="w-full sm:w-auto">
             <RefreshCw className="h-4 w-4" />
             {queuePending ? "Procesando..." : "Procesar cola"}
           </Button>

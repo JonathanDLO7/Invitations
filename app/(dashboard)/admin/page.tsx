@@ -51,7 +51,7 @@ export default async function AdminPage() {
     supabase.from("guests").select("id", { count: "exact", head: true }),
     supabase
       .from("events")
-      .select("id, title, event_date, timezone, status, client_id")
+      .select("id, title, event_date, timezone, status, client_id, event_type")
       .gte("event_date", now)
       .order("event_date", { ascending: true })
       .limit(5),
@@ -62,7 +62,11 @@ export default async function AdminPage() {
     (clientsResult.data ?? []).map((client) => [client.id, client.name]),
   );
   const upcomingEvents = upcomingEventsResult.data ?? [];
-  const featuredEvent = upcomingEvents[0] ?? null;
+  const featuredEvent =
+    upcomingEvents.find((event) => event.event_type === "wedding" && event.status === "active") ??
+    upcomingEvents.find((event) => event.event_type === "wedding") ??
+    upcomingEvents[0] ??
+    null;
   const firstName = profile.full_name?.split(/\s+/)[0] ?? "equipo";
 
   return (

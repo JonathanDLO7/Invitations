@@ -9,11 +9,12 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <main className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 py-16">
-      <BotanicalCorner className="pointer-events-none absolute -left-6 -top-4 h-48 w-48 text-sage/35" />
-      <BotanicalCorner className="pointer-events-none absolute -bottom-4 -right-6 h-48 w-48 -scale-x-100 text-sage/35" />
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(176,141,87,0.12),transparent_52%)]" aria-hidden />
+      <BotanicalCorner className="pointer-events-none absolute -left-6 -top-4 h-44 w-44 text-sage/30 sm:h-52 sm:w-52" />
+      <BotanicalCorner className="pointer-events-none absolute -bottom-4 -right-6 h-44 w-44 -scale-x-100 text-sage/30 sm:h-52 sm:w-52" />
 
-      <div className="w-full max-w-md">
+      <div className="relative w-full max-w-md">
         <div className="text-center">
           <p className="text-[0.65rem] font-medium uppercase tracking-[0.5em] text-sage">
             Invitaciones
@@ -27,7 +28,7 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <div className="mt-8 rounded-[2rem] border border-gold/30 bg-cream p-7 shadow-[0_30px_80px_-60px_rgba(46,42,37,0.8)] sm:p-9">
+        <div className="mt-8 rounded-3xl border border-gold/30 bg-cream p-6 shadow-[0_30px_80px_-56px_rgba(46,42,37,0.75)] sm:p-9">
           <ForgotPasswordForm />
         </div>
       </div>

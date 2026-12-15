@@ -1,4 +1,5 @@
 import { FileSpreadsheet, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 function reportHref(eventId: string, format: "xlsx" | "csv") {
   return `/api/events/${eventId}/reports/export?format=${format}`;
@@ -6,21 +7,19 @@ function reportHref(eventId: string, format: "xlsx" | "csv") {
 
 export function ReportExportButtons({ eventId }: { eventId: string }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <a
-        href={reportHref(eventId, "xlsx")}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/80"
-      >
-        <FileSpreadsheet className="h-4 w-4" />
-        Exportar Excel
-      </a>
-      <a
-        href={reportHref(eventId, "csv")}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground transition hover:bg-muted"
-      >
-        <FileText className="h-4 w-4" />
-        CSV
-      </a>
+    <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+      <Button asChild className="flex-1 sm:flex-none">
+        <a href={reportHref(eventId, "xlsx")}>
+          <FileSpreadsheet className="h-4 w-4" />
+          Exportar Excel
+        </a>
+      </Button>
+      <Button asChild variant="outline" className="flex-1 sm:flex-none">
+        <a href={reportHref(eventId, "csv")}>
+          <FileText className="h-4 w-4" />
+          CSV
+        </a>
+      </Button>
     </div>
   );
 }

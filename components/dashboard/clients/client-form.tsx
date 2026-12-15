@@ -94,12 +94,12 @@ export function ClientForm({ action, initial, submitLabel, cancelHref }: ClientF
         </FormField>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending} className="h-10 px-5">
-          {pending ? "Guardando..." : submitLabel}
-        </Button>
-        <Button asChild variant="outline" className="h-10 px-5">
+      <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:flex-wrap">
+        <Button asChild variant="outline" className="w-full sm:w-auto">
           <Link href={cancelHref}>Cancelar</Link>
+        </Button>
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
+          {pending ? "Guardando..." : submitLabel}
         </Button>
       </div>
     </form>

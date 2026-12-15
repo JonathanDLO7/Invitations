@@ -6,8 +6,8 @@ import { z } from "zod";
 import { requireStaff } from "@/lib/auth/guard";
 import { ensureUniqueSlug } from "@/lib/events/slug";
 import { isTimezone, zonedInputToIso } from "@/lib/events/dates";
-import { templateRegistry } from "@/lib/templates";
 import { createDefaultWeddingConfig } from "@/lib/templates/wedding-classic/defaults";
+import { getTemplateLabel, isTemplateKey } from "@/lib/templates/catalog";
 import { isYouTubeUrl } from "@/lib/templates/music";
 import { formToObject, toFieldErrors, type ActionState } from "@/lib/validation/common";
 import { eventFormSchema, eventLocationsSchema } from "@/lib/validation/event";
@@ -58,7 +58,7 @@ export async function createEventAction(
 
   const values = parsed.data;
 
-  if (!(values.template_key in templateRegistry)) {
+  if (!isTemplateKey(values.template_key)) {
     return { ok: false, message: "La plantilla seleccionada no está disponible." };
   }
 
@@ -141,6 +141,15 @@ export async function updateEventAction(
   }
 
   const values = parsed.data;
+
+  if (!isTemplateKey(values.template_key)) {
+    return {
+      ok: false,
+      message: "La plantilla seleccionada no está disponible.",
+      fieldErrors: { template_key: ["Selecciona una plantilla válida."] },
+    };
+  }
+
   const { error } = await supabase
     .from("events")
     .update({
@@ -172,6 +181,61 @@ export async function updateEventAction(
   revalidatePath(`/admin/events/${idResult.data}`);
   revalidatePath("/admin");
   redirect(`/admin/events/${idResult.data}`);
+}
+
+export async function changeEventTemplateAction(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireStaff();
+
+  const eventIdResult = z.string().uuid().safeParse(formData.get("eventId"));
+  const templateKey = String(formData.get("templateKey") ?? "");
+
+  if (!eventIdResult.success) {
+    return { ok: false, message: "Evento inválido." };
+  }
+
+  if (!isTemplateKey(templateKey)) {
+    return { ok: false, message: "La plantilla seleccionada no está disponible." };
+  }
+
+  const { data: event, error: eventError } = await supabase
+    .from("events")
+    .select("id, template_key")
+    .eq("id", eventIdResult.data)
+    .maybeSingle();
+
+  if (eventError || !event) {
+    return { ok: false, message: "El evento no existe o no tienes acceso." };
+  }
+
+  if (event.template_key === templateKey) {
+    return { ok: true, message: `La plantilla ${getTemplateLabel(templateKey)} ya está aplicada.` };
+  }
+
+  const { error } = await supabase
+    .from("events")
+    .update({ template_key: templateKey })
+    .eq("id", eventIdResult.data);
+
+  if (error) {
+    return { ok: false, message: `No se pudo cambiar la plantilla: ${error.message}` };
+  }
+
+  revalidatePath("/admin/templates");
+  revalidatePath("/admin/events");
+  revalidatePath("/admin");
+  revalidatePath(`/admin/events/${eventIdResult.data}`);
+  revalidatePath(`/admin/events/${eventIdResult.data}/template`);
+  revalidatePath(`/admin/events/${eventIdResult.data}/preview`);
+  revalidatePath(`/admin/events/${eventIdResult.data}/edit`);
+  revalidatePath("/cliente");
+
+  return {
+    ok: true,
+    message: `Plantilla ${getTemplateLabel(templateKey)} aplicada. Tu contenido y paleta se conservaron.`,
+  };
 }
 
 export async function deleteEventAction(

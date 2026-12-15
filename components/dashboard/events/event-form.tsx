@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,7 +70,7 @@ function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-5 rounded-xl border border-admin-border bg-admin-bg/60 p-5 sm:p-6">
+    <section className="space-y-5 rounded-2xl border border-admin-border/80 bg-admin-bg/60 p-4 sm:p-6">
       <div>
         <h2 className="font-semibold tracking-tight text-2xl text-admin-ink">{title}</h2>
         <p className="mt-1 text-xs text-admin-muted">{description}</p>
@@ -91,6 +91,12 @@ export function EventForm({
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const timezone = initial?.timezone ?? "America/Ciudad_Juarez";
   const errors = state.fieldErrors ?? {};
+  const [templateKey, setTemplateKey] = useState(
+    () =>
+      templates.find((template) => template.key === initial?.template_key)?.key ??
+      templates[0]?.key ??
+      "",
+  );
 
   return (
     <form action={formAction} className="space-y-6">
@@ -199,11 +205,9 @@ export function EventForm({
             error={errors.template_key}
             className="sm:col-span-2"
           >
-            <Select
-              name="template_key"
-              defaultValue={initial?.template_key ?? templates[0]?.key}
-            >
-              <SelectTrigger id="template_key" className="h-10 w-full">
+            <input type="hidden" name="template_key" value={templateKey} />
+            <Select value={templateKey} onValueChange={setTemplateKey}>
+              <SelectTrigger id="template_key" className="h-11 w-full sm:h-10">
                 <SelectValue placeholder="Selecciona una plantilla" />
               </SelectTrigger>
               <SelectContent>
@@ -385,12 +389,12 @@ export function EventForm({
         </div>
       </FormSection>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending} className="h-10 px-5">
-          {pending ? "Guardando..." : submitLabel}
-        </Button>
-        <Button asChild variant="outline" className="h-10 px-5">
+      <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:flex-wrap">
+        <Button asChild variant="outline" className="w-full sm:w-auto">
           <Link href={cancelHref}>Cancelar</Link>
+        </Button>
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
+          {pending ? "Guardando..." : submitLabel}
         </Button>
       </div>
     </form>

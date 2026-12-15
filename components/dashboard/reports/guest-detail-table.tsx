@@ -19,7 +19,7 @@ export function GuestDetailTable({
           Ver tabla completa
         </summary>
         <div className="mt-3 max-h-96 overflow-auto rounded-xl border border-admin-border/70">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[600px] text-left text-xs">
             <thead className="sticky top-0 bg-admin-bg/95 text-admin-muted backdrop-blur">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Invitado</th>

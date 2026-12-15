@@ -13,6 +13,7 @@ import {
 import { requireStaff } from "@/lib/auth/guard";
 import { formatShortDate } from "@/lib/format";
 import { parseWeddingConfig, getEventConfig } from "@/lib/events/mapper";
+import { getTemplateLabel } from "@/lib/templates/catalog";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -267,7 +268,7 @@ export default async function EventDetailPage({
               href={`/admin/events/${event.id}/template`}
               icon={<Settings2 className="h-4 w-4" />}
               title="Plantilla"
-              description={`${enabledSections} secciones · ${config.gallery.length} imágenes · ${config.gifts.length} mesas`}
+              description={`${getTemplateLabel(event.template_key)} · ${enabledSections} secciones · ${config.gallery.length} imágenes`}
             />
             <ActionLink
               href={`/admin/events/${event.id}/checkin`}

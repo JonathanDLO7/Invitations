@@ -181,6 +181,87 @@ export async function linkClientUserAction(
   const { userId, clientId } = parsed.data;
   const admin = createAdminClient();
 
+  const { data: targetClient, error: targetError } = await admin
+    .from("clients")
+    .select("id, name, user_id")
+    .eq("id", clientId)
+    .maybeSingle();
+
+  if (targetError || !targetClient) {
+    return { ok: false, message: "El cliente seleccionado no existe." };
+  }
+
+  const previousOwnerId =
+    targetClient.user_id && targetClient.user_id !== userId ? targetClient.user_id : null;
+
+  const { data: previousClients } = await admin
+    .from("clients")
+    .select("id")
+    .eq("user_id", userId)
+    .neq("id", clientId);
+
+  const previousClientIds = (previousClients ?? []).map((client) => client.id);
+
+  if (previousClientIds.length > 0) {
+    const { data: previousEvents } = await admin
+      .from("events")
+      .select("id")
+      .in("client_id", previousClientIds);
+    const previousEventIds = (previousEvents ?? []).map((event) => event.id);
+
+    if (previousEventIds.length > 0) {
+      const { error: unassignMembersError } = await admin
+        .from("event_members")
+        .delete()
+        .eq("user_id", userId)
+        .eq("role", "cliente")
+        .in("event_id", previousEventIds);
+
+      if (unassignMembersError) {
+        reportError("users.link-client.unassign-members", unassignMembersError, {
+          userId,
+          clientId,
+        });
+        return { ok: false, message: "No se pudo retirar el acceso anterior del usuario." };
+      }
+    }
+
+    const { error: unlinkError } = await admin
+      .from("clients")
+      .update({ user_id: null })
+      .in("id", previousClientIds);
+
+    if (unlinkError) {
+      reportError("users.link-client.unlink-previous", unlinkError, { userId, clientId });
+      return { ok: false, message: "No se pudo desvincular el cliente anterior." };
+    }
+  }
+
+  if (previousOwnerId) {
+    const { data: targetEvents } = await admin
+      .from("events")
+      .select("id")
+      .eq("client_id", clientId);
+    const targetEventIds = (targetEvents ?? []).map((event) => event.id);
+
+    if (targetEventIds.length > 0) {
+      const { error: previousOwnerError } = await admin
+        .from("event_members")
+        .delete()
+        .eq("user_id", previousOwnerId)
+        .eq("role", "cliente")
+        .in("event_id", targetEventIds);
+
+      if (previousOwnerError) {
+        reportError("users.link-client.previous-owner", previousOwnerError, {
+          userId,
+          clientId,
+        });
+        return { ok: false, message: "No se pudo reemplazar el usuario anterior del cliente." };
+      }
+    }
+  }
+
   const { error } = await admin
     .from("clients")
     .update({ user_id: userId })
@@ -217,6 +298,11 @@ export async function linkClientUserAction(
   }
 
   revalidatePath("/admin/settings/users");
+  revalidatePath("/admin/clients");
+  revalidatePath("/admin/events");
   revalidatePath("/cliente");
-  return { ok: true, message: "Cliente vinculado y eventos asignados." };
+  return {
+    ok: true,
+    message: `Cliente “${targetClient.name}” asignado. Sus eventos ya están disponibles en el portal del cliente.`,
+  };
 }

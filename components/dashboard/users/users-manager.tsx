@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { BadgeCheck, Building2, KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,6 +20,11 @@ import {
   linkClientUserAction,
   updateUserRoleAction,
 } from "@/lib/users/actions";
+import {
+  isDemoClientName,
+  pickDefaultClientId,
+  type ClientOption,
+} from "@/lib/users/client-options";
 import type { UserActionState } from "@/lib/validation/user";
 
 export type ManagedUser = {
@@ -32,7 +38,7 @@ export type ManagedUser = {
 
 type UsersManagerProps = {
   users: ManagedUser[];
-  clients: { id: string; name: string }[];
+  clients: ClientOption[];
   currentUserId: string;
 };
 
@@ -43,7 +49,14 @@ const roleOptions: AppRole[] = ["admin", "staff", "cliente"];
 function Feedback({ state }: { state: UserActionState }) {
   if (!state.message) return null;
   return (
-    <p className={state.ok ? "text-xs text-sage-dark" : "text-xs text-destructive"}>
+    <p
+      role="status"
+      className={
+        state.ok
+          ? "w-full text-xs font-medium text-sage-dark"
+          : "w-full text-xs font-medium text-destructive"
+      }
+    >
       {state.message}
     </p>
   );
@@ -60,7 +73,7 @@ function CreateUserForm() {
         required
         error={state.fieldErrors?.email}
       >
-        <Input id="new-email" name="email" type="email" required className="h-10" />
+        <Input id="new-email" name="email" type="email" required autoComplete="off" />
       </FormField>
 
       <FormField
@@ -69,7 +82,7 @@ function CreateUserForm() {
         required
         error={state.fieldErrors?.full_name}
       >
-        <Input id="new-name" name="full_name" required maxLength={120} className="h-10" />
+        <Input id="new-name" name="full_name" required maxLength={120} autoComplete="off" />
       </FormField>
 
       <FormField
@@ -86,13 +99,13 @@ function CreateUserForm() {
           required
           minLength={8}
           maxLength={72}
-          className="h-10"
+          autoComplete="new-password"
         />
       </FormField>
 
       <FormField htmlFor="new-role" label="Rol" error={state.fieldErrors?.role}>
         <Select name="role" defaultValue="cliente">
-          <SelectTrigger id="new-role" className="h-10 w-full">
+          <SelectTrigger id="new-role" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -105,8 +118,8 @@ function CreateUserForm() {
         </Select>
       </FormField>
 
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <Button type="submit" disabled={pending} className="h-10 px-5">
+      <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
           {pending ? "Creando..." : "Crear usuario"}
         </Button>
         <Feedback state={state} />
@@ -119,10 +132,10 @@ function RoleForm({ user }: { user: ManagedUser }) {
   const [state, formAction, pending] = useActionState(updateUserRoleAction, initialUserState);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
+    <form action={formAction} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
       <input type="hidden" name="userId" value={user.id} />
       <Select name="role" defaultValue={user.role}>
-        <SelectTrigger className="h-9 w-36">
+        <SelectTrigger className="w-full sm:w-36" aria-label={`Rol de ${user.fullName}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -133,7 +146,7 @@ function RoleForm({ user }: { user: ManagedUser }) {
           ))}
         </SelectContent>
       </Select>
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
+      <Button type="submit" size="sm" variant="outline" loading={pending} className="w-full sm:w-auto">
         {pending ? "Guardando..." : "Guardar rol"}
       </Button>
       <Feedback state={state} />
@@ -146,31 +159,45 @@ function LinkClientForm({
   clients,
 }: {
   user: ManagedUser;
-  clients: { id: string; name: string }[];
+  clients: ClientOption[];
 }) {
   const [state, formAction, pending] = useActionState(linkClientUserAction, initialUserState);
+  const defaultClientId = pickDefaultClientId(
+    clients,
+    user.linkedClients.map((client) => client.id),
+  );
+  const [selectedClientId, setSelectedClientId] = useState(defaultClientId);
 
   if (clients.length === 0) {
     return <p className="text-xs text-admin-muted">No hay clientes registrados.</p>;
   }
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
+    <form action={formAction} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
       <input type="hidden" name="userId" value={user.id} />
-      <Select name="clientId" defaultValue={clients[0]?.id}>
-        <SelectTrigger className="h-9 w-44">
-          <SelectValue placeholder="Cliente" />
+      <input type="hidden" name="clientId" value={selectedClientId} />
+      <Select value={selectedClientId} onValueChange={setSelectedClientId}>
+        <SelectTrigger
+          className="w-full sm:w-56"
+          aria-label={`Cliente asignado a ${user.fullName}`}
+        >
+          <SelectValue placeholder="Selecciona un cliente" />
         </SelectTrigger>
         <SelectContent>
           {clients.map((client) => (
             <SelectItem key={client.id} value={client.id}>
-              {client.name}
+              {client.name} · {client.eventCount} {client.eventCount === 1 ? "evento" : "eventos"}
+              {isDemoClientName(client.name) ? " (demo)" : ""}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
-        {pending ? "Vinculando..." : "Vincular cliente"}
+      <Button type="submit" size="sm" variant="outline" loading={pending} className="w-full sm:w-auto">
+        {pending
+          ? "Asignando..."
+          : user.linkedClients.length > 0
+            ? "Cambiar cliente"
+            : "Asignar cliente"}
       </Button>
       <Feedback state={state} />
     </form>
@@ -190,7 +217,13 @@ function DeleteUserForm({ user }: { user: ManagedUser }) {
       }}
     >
       <input type="hidden" name="userId" value={user.id} />
-      <Button type="submit" size="sm" variant="destructive" disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant="destructive"
+        loading={pending}
+        className="w-full sm:w-auto"
+      >
         {pending ? "Eliminando..." : "Eliminar"}
       </Button>
       <Feedback state={state} />
@@ -212,7 +245,7 @@ export function UsersManager({ users, clients, currentUserId }: UsersManagerProp
       <SectionCard
         eyebrow="Equipo y clientes"
         title={`Usuarios (${users.length})`}
-        description="Asigna roles o vincula un cliente con sus eventos."
+        description="Asigna roles o vincula un cliente con sus eventos. Al cambiar de cliente se retira el acceso anterior."
         bodyClassName="space-y-4"
       >
         {users.length === 0 ? (
@@ -221,37 +254,71 @@ export function UsersManager({ users, clients, currentUserId }: UsersManagerProp
           <ul className="space-y-3">
             {users.map((user) => {
               const isSelf = user.id === currentUserId;
+              const linkedKey = user.linkedClients.map((client) => client.id).join(",");
               return (
                 <li
                   key={user.id}
-                  className="rounded-xl border border-admin-border/70 bg-white p-4"
+                  className="rounded-2xl border border-admin-border/75 bg-white p-4 shadow-[0_1px_2px_rgba(23,32,26,0.025)] sm:p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-admin-ink">
-                        {user.fullName}
-                        {isSelf ? (
-                          <span className="ml-2 rounded-full bg-sage-dark/10 px-2 py-0.5 text-[0.6rem] uppercase tracking-wide text-sage-dark">
-                            Tú
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin-bg text-admin-muted">
+                        {user.role === "admin" ? (
+                          <ShieldCheck className="h-5 w-5" />
+                        ) : user.role === "staff" ? (
+                          <BadgeCheck className="h-5 w-5" />
+                        ) : (
+                          <UserRound className="h-5 w-5" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-admin-ink">
+                          <span className="truncate">{user.fullName}</span>
+                          {isSelf ? (
+                            <span className="rounded-full bg-sage-dark/10 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wide text-sage-dark">
+                              Tú
+                            </span>
+                          ) : null}
+                        </p>
+                        <p className="truncate text-xs text-admin-muted">{user.email}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.7rem] text-admin-muted">
+                          <span className="rounded-full bg-admin-bg px-2 py-0.5">
+                            {user.eventCount} evento(s)
                           </span>
-                        ) : null}
-                      </p>
-                      <p className="truncate text-xs text-admin-muted">{user.email}</p>
-                      <p className="mt-1 text-[0.7rem] text-admin-muted">
-                        {user.eventCount} evento(s)
-                        {user.linkedClients.length > 0
-                          ? ` · Cliente: ${user.linkedClients
-                              .map((client) => client.name)
-                              .join(", ")}`
-                          : ""}
-                      </p>
+                          {user.linkedClients.length > 0 ? (
+                            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-sage-dark/[0.08] px-2 py-0.5 text-sage-dark">
+                              <Building2 className="h-3 w-3 shrink-0" />
+                              <span className="truncate">
+                                {user.linkedClients.map((client) => client.name).join(", ")}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-admin-bg px-2 py-0.5">Sin cliente</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     {!isSelf ? <DeleteUserForm user={user} /> : null}
                   </div>
 
-                  <div className="mt-3 flex flex-col gap-2 border-t border-admin-border/60 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <RoleForm user={user} />
-                    <LinkClientForm user={user} clients={clients} />
+                  <div className="mt-4 flex flex-col gap-3 border-t border-admin-border/60 pt-4 lg:flex-row lg:flex-wrap lg:items-start">
+                    <div className="flex w-full flex-col gap-1.5 lg:w-auto">
+                      <span className="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-admin-muted">
+                        <KeyRound className="h-3 w-3" />
+                        Rol
+                      </span>
+                      <RoleForm user={user} />
+                    </div>
+                    <div className="flex w-full flex-col gap-1.5 border-t border-admin-border/50 pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                      <span className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-admin-muted">
+                        Cliente asignado
+                      </span>
+                      <LinkClientForm
+                        key={`${user.id}-${linkedKey}-${clients.map((client) => client.id).join(",")}`}
+                        user={user}
+                        clients={clients}
+                      />
+                    </div>
                   </div>
                 </li>
               );

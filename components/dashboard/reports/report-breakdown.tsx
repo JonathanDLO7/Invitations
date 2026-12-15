@@ -18,14 +18,14 @@ export function ReportBreakdown({ byGroup, byTable }: { byGroup: ReportGroup[]; 
   return (
     <SectionCard title="Distribución" description="Avance por grupo y por mesa.">
       <Tabs defaultValue="groups">
-        <TabsList className="h-9 bg-admin-bg">
+        <TabsList className="bg-admin-bg">
           <TabsTrigger value="groups">Por grupo</TabsTrigger>
           <TabsTrigger value="tables">Por mesa</TabsTrigger>
         </TabsList>
 
         <TabsContent value="groups" className="mt-4">
           <div className="overflow-x-auto rounded-xl border border-admin-border/70">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[420px] text-left text-xs">
               <thead className="bg-admin-bg/70 text-admin-muted">
                 <tr>
                   <th className="px-3 py-2.5 font-medium">Grupo</th>
@@ -56,7 +56,7 @@ export function ReportBreakdown({ byGroup, byTable }: { byGroup: ReportGroup[]; 
 
         <TabsContent value="tables" className="mt-4">
           <div className="overflow-x-auto rounded-xl border border-admin-border/70">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[420px] text-left text-xs">
               <thead className="bg-admin-bg/70 text-admin-muted">
                 <tr>
                   <th className="px-3 py-2.5 font-medium">Mesa</th>
