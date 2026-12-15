@@ -24,6 +24,7 @@ export type Database = {
           method: Database["public"]["Enums"]["checkin_method"]
           passes: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -72,6 +73,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -105,6 +107,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -147,12 +150,13 @@ export type Database = {
           rsvp_deadline: string
           slug: string
           status: Database["public"]["Enums"]["event_status"]
-          template_config: Json
+          template_config: NonNullable<Json>
           template_key: string
           timezone: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ceremony_address?: string | null
           ceremony_maps_url?: string | null
@@ -172,7 +176,7 @@ export type Database = {
           rsvp_deadline: string
           slug: string
           status?: Database["public"]["Enums"]["event_status"]
-          template_config?: Json
+          template_config?: NonNullable<Json>
           template_key: string
           timezone?: string
           title: string
@@ -197,7 +201,7 @@ export type Database = {
           rsvp_deadline?: string
           slug?: string
           status?: Database["public"]["Enums"]["event_status"]
-          template_config?: Json
+          template_config?: NonNullable<Json>
           template_key?: string
           timezone?: string
           title?: string
@@ -229,6 +233,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -277,6 +282,7 @@ export type Database = {
           token_hint: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string | null
           checked_in_passes?: number
@@ -345,7 +351,7 @@ export type Database = {
           guest_id: string | null
           id: string
           idempotency_key: string | null
-          payload: Json
+          payload: NonNullable<Json>
           provider_id: string | null
           scheduled_at: string | null
           sent_at: string | null
@@ -353,6 +359,7 @@ export type Database = {
           type: Database["public"]["Enums"]["notification_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channel: Database["public"]["Enums"]["notification_channel"]
           created_at?: string
@@ -361,7 +368,7 @@ export type Database = {
           guest_id?: string | null
           id?: string
           idempotency_key?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           provider_id?: string | null
           scheduled_at?: string | null
           sent_at?: string | null
@@ -377,7 +384,7 @@ export type Database = {
           guest_id?: string | null
           id?: string
           idempotency_key?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           provider_id?: string | null
           scheduled_at?: string | null
           sent_at?: string | null
@@ -408,15 +415,16 @@ export type Database = {
           created_by: string | null
           id: string
           name: string
-          palette: Json
+          palette: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
           name: string
-          palette: Json
+          palette: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -424,7 +432,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           name?: string
-          palette?: Json
+          palette?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -437,6 +445,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -461,8 +470,9 @@ export type Database = {
           key: string
           name: string
           preview_url: string | null
-          schema: Json
+          schema: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -470,7 +480,7 @@ export type Database = {
           key: string
           name: string
           preview_url?: string | null
-          schema?: Json
+          schema?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -479,7 +489,7 @@ export type Database = {
           key?: string
           name?: string
           preview_url?: string | null
-          schema?: Json
+          schema?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -497,7 +507,7 @@ export type Database = {
         Returns: Json
       }
       current_user_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
       get_invitation_by_token: { Args: { p_token: string }; Returns: Json }
@@ -506,8 +516,8 @@ export type Database = {
         Returns: boolean
       }
       has_event_access: { Args: { target_event_id: string }; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       submit_rsvp: {
         Args: { p_passes: number; p_status: string; p_token: string }
         Returns: Json

@@ -2,9 +2,9 @@
 
 > Actualizar al final de cada sesión de trabajo. Fuente de verdad para retomar el proyecto.
 
-**Última actualización:** 2026-11-20
-**Fase activa:** Diseño de paleta, presets y portal del cliente
-**Estado general:** Fases 1–4 y 6 completas; Fase 5 en dry-run hasta configurar Resend. La plantilla incluye monogramas, tonos automáticos y música directa. Correos por tipo de evento, presets de paleta (5 built-in) y preview de WhatsApp vía Open Graph. El cliente ya puede elegir la paleta de su evento desde Diseño usando los presets compartidos. Falta aplicar la migración Fase 8 (token inválido), QA visual y configurar Resend.
+**Última actualización:** 2026-12-07
+**Fase activa:** Fase 7 completada (hardening) + usuarios + segunda plantilla
+**Estado general:** Fases 1–4, 6 y 7 completas; Fase 5 en dry-run hasta configurar Resend. La migración Phase 8 quedó aplicada y los tipos regenerados. Se agregó rate limiting híbrido, logger/error boundaries, headers de seguridad, gestión de usuarios/roles (admin), segunda plantilla **Moderna** (`event-generic`) y recuperación de contraseña. Falta desplegar a Vercel con variables, dominio/redirects y QA manual; Resend sigue en dry-run/WhatsApp manual.
 
 ## Progreso por fase
 
@@ -17,7 +17,7 @@
 | 4 | Invitación pública y RSVP | ✅ Hecho |
 | 5 | Notificaciones (email/WhatsApp) | 🟡 Email dry-run + WhatsApp click-to-chat; falta Resend/dominio |
 | 6 | Check-in y reportes | ✅ Hecho |
-| 7 | Hardening | ⬜ Siguiente |
+| 7 | Hardening | ✅ Hecho |
 
 Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 
@@ -174,20 +174,52 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
   - Migración `phase8_palette_presets`: tabla `palette_presets` (RLS staff) y RPC `update_event_palette` (valida acceso + 8 hex, solo toca `template_config.palette`).
   - `PaletteEditor` compartido: presets built-in + compartidos, guardar/borrar presets (admin/staff) y resumen de contraste.
   - Portal del cliente: pestaña **Diseño** (`/cliente/[eventId]/design`), guardado de paleta y vista previa (`/cliente/[eventId]/preview`).
+- Fase 7 (hardening, 2026-12-07):
+  - Migración `phase8_palette_presets` confirmada/aplicada y tipos regenerados con `pnpm db:types`.
+  - Rate limiting híbrido (`lib/security/rate-limit.ts`): memoria por instancia y Upstash Redis si `UPSTASH_*` está configurado. Aplicado a invitación pública, RSVP por IP/token, OG image y recuperación de contraseña.
+  - Logger sin PII (`lib/observability/logger.ts`) con hook `setErrorReporter`, más `app/error.tsx` y `app/global-error.tsx`; errores de route handlers instrumentados.
+  - Headers de seguridad en `next.config.ts`: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS en producción y CSP Report-Only.
+  - Checklist de seguridad en `docs/SECURITY.md` y QA manual en `docs/QA.md`.
+  - Script de carga `scripts/load-test.mjs` (`pnpm test:load`).
+- Gestión de usuarios (2026-12-07):
+  - `requireAdmin()`, validaciones en `lib/validation/user.ts`, reglas puras en `lib/users/rules.ts` y acciones en `lib/users/actions.ts`.
+  - `/admin/settings/users` para crear usuarios con contraseña temporal, cambiar rol, vincular a cliente/eventos y eliminar (con guardas de último admin).
+  - Ítem "Usuarios" visible solo para admin en sidebar y navegación móvil.
+- Segunda plantilla (2026-12-07):
+  - `event-generic` ("Moderna") con hero dividido y layout contemporáneo, registrada en `lib/templates/index.ts`.
+  - `getInvitationComponent()` elige el componente por `template_key` en invitación pública y previews; ambos templates comparten `WeddingConfig`.
+- Recuperación de contraseña (2026-12-07):
+  - `/forgot-password`, `/reset-password` y `/auth/callback` (code/token_hash) con `resetPasswordForEmail` y `updateUser`.
+  - Enlace "¿Olvidaste tu contraseña?" en el login y rate limiting del envío.
+- Paletas XV y plantillas de importación (2026-12-07):
+  - Presets **XV Rosa** (`xv-rosa`) y **XV Lila** (`xv-lila`) con contraste AA, disponibles en el editor de paleta.
+  - Builder `lib/guests/import-template.ts` con hojas **Invitados**, **Instrucciones**, **Grupos** y **Mesas**.
+  - Plantilla estática `public/templates/invitados.xlsx` (`pnpm templates:generate`).
+  - Ruta `GET /api/events/[eventId]/guests/import-template` con grupos y mesas existentes del evento.
+  - Importador con enlaces a plantilla Excel, CSV y plantilla del evento.
+- Evento XV demo (2026-12-07):
+  - `scripts/seed-demo-xv.mjs` (`pnpm seed:demo-xv`), idempotente.
+  - Evento **XV Años de Valeria** (`74e0ddf4-cca8-452d-bdac-fcf38130ca8b`), plantilla **Moderna**, paleta **XV Rosa**, estado `active`.
+  - 3 invitados demo con link y QR: Familia Montemayor (4), Primos Valeria (2), Amiga Sofía (1).
+- Rediseño Moderna color-block (2026-12-07):
+  - `ModernHeading`, `StoryModern`, `VerseModern`, `ItineraryModern`, `DressCodeModern`, `GiftsModern`, `LocationModern` y `FooterModern` con layouts asimétricos, títulos a la izquierda y bloques de color.
+  - Variantes `modern` en `Countdown`, `Gallery`, `Rsvp` y `LiveRsvp`; comparten lógica y Clásica queda por defecto.
+  - Orden nuevo: Hero → Countdown → Versículo → Historia → Galería → Itinerario → Ubicación → Vestimenta → Regalos → RSVP → Footer.
+  - `modernToneScheme` y `resolveSectionTones` con esquema configurable para alternar tonos al ocultar secciones.
 
 ## Siguiente
 
-1. Aplicar la migración `phase8_palette_presets` y regenerar tipos (bloqueado por `SUPABASE_ACCESS_TOKEN` inválido).
-2. QA de tonos de sección en las 5 paletas y de la pestaña **Diseño** del cliente (guardar, presets compartidos y vista previa).
-3. QA visual en navegador (desktop/móvil) del nuevo dashboard, reportes, check-in y portal del cliente.
-4. Probar la exportación Excel desde un evento real: abrir en Excel/Google Sheets y revisar hojas, filtros y estilos.
-5. Comparar navegación en `pnpm dev` vs `pnpm build && pnpm start`; confirmar skeletons y cache corto.
-6. QA de plantilla: monogramas, tonos al ocultar secciones, centrado de únicos y música.
-7. QA de versículo y galería: carrusel 3/2/1 con autoplay y pausa, flechas, swipe, miniaturas, modal con teclado, cuadrícula y una sola foto.
-8. Configurar Resend (cuenta, API key y dominio/remitente verificado) y desactivar `NOTIFICATIONS_DRY_RUN` para envío real.
-9. Habilitar notificaciones para el invitado existente (Familia Ortiz): pegar su link actual en el detalle o regenerarlo.
-10. Fase 7: hardening (rate limiting, monitoreo, accesibilidad, cobertura y revisión de RLS).
-11. Agregar CI y conectar repo Git cuando esté disponible.
+1. Desplegar a Vercel y cargar variables/secretos (Supabase, `GUEST_TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `QR_SIGNING_SECRET`; Upstash opcional).
+2. Configurar dominio https, `NEXT_PUBLIC_SITE_URL` y URLs de redirect en Supabase Auth (`/auth/callback`).
+3. QA manual según `docs/QA.md` (desktop/móvil): acceso, usuarios, invitación, plantillas Clásica/Moderna, check-in y reportes.
+4. Habilitar notificaciones del invitado existente (Familia Ortiz): pegar su link actual o regenerarlo.
+5. Probar Resend real: `RESEND_API_KEY`, `EMAIL_FROM` y `NOTIFICATIONS_DRY_RUN=false` ya están configurados; confirmar dominio/remitente verificado y enviar una prueba.
+6. Revisar CI en GitHub Actions (`.github/workflows/ci.yml`) tras el primer push.
+7. Mesas con capacidad: migración `event_tables` + `guests.table_id`, UI de asignación y reportes.
+8. Email de confirmación al invitado + recordatorios a seleccionados + “Agregar al calendario” (.ics).
+9. Check-in offline (PWA) + dashboard “día del evento” en vivo.
+10. Landing pública con placeholders de precios y link al evento XV demo.
+11. Opcional: habilitar notificaciones para el cliente (RLS + UI) y promover la CSP a enforcing.
 
 ## Notas técnicas
 
@@ -226,15 +258,24 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 - El sobre usa transformaciones 3D y variables de la paleta; no agrega dependencias.
 - El loader de Tailwind/Turbopack trata los `.module.css` como CSS global, así que el sobre usa `app/envelope.css` con clases prefijadas `inv-envelope-*`. No reintroducir un CSS module para esta animación sin verificar el hashing.
 - Storage: bucket público `event-assets`; las imágenes se guardan como URL pública en `template_config`.
-- Los tests unitarios corren con `pnpm test`.
+- Rate limiting: `lib/security/rate-limit.ts` usa Upstash si hay `UPSTASH_REDIS_REST_URL/TOKEN`; si no, memoria por instancia. En local/CI sin Upstash es memoria.
+- Observabilidad: `reportError(scope, error, context)` sanea claves sensibles; conectar Sentry con `setErrorReporter` cuando exista DSN.
+- Usuarios: se crean en Supabase Auth con contraseña temporal; el perfil lo crea el trigger y luego se ajusta el rol. El enlace a cliente asigna `clients.user_id` y `event_members` de todos sus eventos.
+- Plantillas: `wedding-classic` (Clásica) y `event-generic` (Moderna) comparten `WeddingConfig`; `getInvitationComponent(template_key)` elige el componente.
+- Recuperación: `/forgot-password` → email de Supabase → `/auth/callback` → `/reset-password`. Requiere `NEXT_PUBLIC_SITE_URL` y redirect permitido en Supabase Auth.
+- Presets de paleta XV: `xv-rosa` y `xv-lila` en `palettePresets`; aplican a Clásica y Moderna.
+- Plantillas de importación: `pnpm templates:generate` crea `public/templates/invitados.xlsx`; la ruta por evento agrega hojas de grupos/mesas existentes.
+- Plantilla Moderna: usa secciones propias y `variant="modern"` en Countdown/Gallery/RSVP; `modernToneScheme` controla los tonos. Clásica no cambia (variantes por defecto).
+- Evento demo XV: `pnpm seed:demo-xv` (idempotente); QRs en `%TEMP%\opencode\demo-xv`.
+- Los tests unitarios corren con `pnpm test` (20 archivos / 97 tests).
 
 ## Bloqueos / decisiones abiertas
 
-- **Git no está instalado** en el entorno actual; el repo aún no se inicializó.
-- **`SUPABASE_ACCESS_TOKEN` inválido (HTTP 401):** la migración `phase8_palette_presets` no se aplicó. Actualizar el PAT en `.env.local` y correr `pnpm db:push:api` + `pnpm db:types`. Los tipos se agregaron a mano para mantener `typecheck` en verde.
-- **Resend**: falta cuenta, API key y dominio/remitente verificado para envío real. Mientras tanto se usa `NOTIFICATIONS_DRY_RUN=true`.
+- **Git CLI no instalado** en este entorno; el repo remoto es público (`JonathanDLO7/Invitations`) y el CI vive en `.github/workflows/ci.yml`.
+- **Resend**: falta cuenta, API key y dominio/remitente verificado para envío real. Mientras tanto se usa `NOTIFICATIONS_DRY_RUN=true` y WhatsApp click-to-chat.
 - **Invitado existente**: Familia Ortiz necesita pegar su link actual (o regenerarlo) para habilitar email/WhatsApp y recordatorios.
 - Definir dominio final de producción y dominio de invitaciones.
+- **Desviación RLS**: `notifications` es staff-only; habilitar al cliente requiere nueva migración + UI.
 
 ## Bitácora de sesiones
 
@@ -264,4 +305,8 @@ Leyenda: ⬜ pendiente · 🟡 en curso · ✅ hecho · 🔴 bloqueado
 | 2026-11-20 | Docs pruebas locales | Flujo de pruebas con Resend sandbox, WhatsApp click-to-chat y links por LAN documentado en `docs/ENV.md`. |
 | 2026-11-20 | Correos por tipo | Frase por tipo de evento, badge del invitado y tests de emails. |
 | 2026-11-20 | Paletas + OG | Presets beige/wine/verde y preview Open Graph para links de WhatsApp. |
-| 2026-11-20 | Tonos + Diseño | Tonos conscientes de paleta, presets compartidos y pestaña Diseño del cliente (migración pendiente por token). |
+| 2026-11-20 | Tonos + Diseño | Tonos conscientes de paleta, presets compartidos y pestaña Diseño del cliente. |
+| 2026-12-07 | Fase 7 | Migración Phase 8 aplicada, rate limiting, logger/error boundaries, headers, SECURITY.md y QA.md. |
+| 2026-12-07 | Usuarios + plantilla | Gestión de usuarios/roles, plantilla Moderna (`event-generic`), recuperación de contraseña y CI. |
+| 2026-12-07 | XV + Excel | Paletas XV Rosa/Lila, plantillas XLSX de importación y evento XV demo con 3 invitados y QR. |
+| 2026-12-07 | Rediseño Moderna | Secciones propias color-block, orden distinto y variantes modernas en Countdown/Galería/RSVP. |

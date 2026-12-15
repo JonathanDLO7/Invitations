@@ -166,3 +166,35 @@ Los fondos de sección dejan de elegirse solo por nombre de tono. `resolveSectio
 ## ADR-041 — Presets compartidos y paleta editable por el cliente
 **Fecha:** 2026-11-20 · **Estado:** Aceptada
 Los presets built-in siguen en código y se suman presets compartidos en `palette_presets` (nombre único, `palette` jsonb). Admin y staff pueden crear y borrar presets; cualquier usuario autenticado puede leerlos. El portal del cliente gana una pestaña **Diseño** que solo expone la paleta, no el resto de la plantilla (ajuste a ADR-008). El guardado usa la RPC `SECURITY DEFINER update_event_palette`, que verifica `has_event_access`, valida las 8 claves hex y actualiza únicamente `template_config.palette`; la RLS de `events` no se amplía. Las creaciones del cliente quedan solo en su evento y no se convierten en presets. El correo y el preview Open Graph heredan la paleta elegida.
+
+## ADR-042 — Rate limiting híbrido (memoria + Upstash)
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Los endpoints públicos (`/i/[token]`, RSVP, OG image y solicitud de recuperación) tienen límite por IP y, en RSVP, también por token hasheado. `lib/security/rate-limit.ts` usa Upstash Redis si existen `UPSTASH_REDIS_REST_URL/TOKEN`; si no, cae a memoria por instancia. Esto permite operar sin infraestructura extra hoy y escalar a protección global configurando Upstash, sin cambiar el código de los endpoints. Los rechazos devuelven mensajes genéricos sin filtrar datos.
+
+## ADR-043 — Observabilidad sin PII y hook para Sentry
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Se usa un logger propio (`lib/observability/logger.ts`) que estructura el error y sanea claves sensibles (token, password, email, phone, etc.). No se envía PII a terceros por defecto. `setErrorReporter` permite conectar Sentry u otro proveedor más adelante sin tocar los puntos de captura. `app/error.tsx` y `app/global-error.tsx` muestran mensajes genéricos y ofrecen reintentar.
+
+## ADR-044 — Gestión de usuarios y roles desde el panel
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+El admin puede crear usuarios en Supabase Auth con contraseña temporal, asignar rol (`admin`/`staff`/`cliente`), vincular un usuario a un `clients.user_id` (otorgando `event_members` de sus eventos) y eliminar usuarios. Las acciones viven en `lib/users/actions.ts`, exigen `requireAdmin()` y usan `service_role` solo en servidor. Reglas puras en `lib/users/rules.ts` impiden auto-degradarse o eliminar al último administrador. Se prefiere contraseña temporal sobre invitación por email para no depender de SMTP de Supabase.
+
+## ADR-045 — Segunda plantilla `event-generic` (Moderna)
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Se agrega `event-generic` con nombre visible **Moderna**: hero dividido y layout contemporáneo. Ambos templates comparten el schema `WeddingConfig` y las secciones existentes, de modo que el editor y los datos son compatibles y cambiar de plantilla no rompe la configuración. `getInvitationComponent(template_key)` elige el componente en la invitación pública y en los previews; la clave interna `wedding-classic` se conserva (ADR-033).
+
+## ADR-046 — Recuperación de contraseña self-service
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Se agrega `/forgot-password`, `/auth/callback` y `/reset-password`. El envío usa `resetPasswordForEmail` con `redirectTo` a `${NEXT_PUBLIC_SITE_URL}/auth/callback?next=/reset-password` y responde de forma genérica para evitar enumeración de cuentas. El callback intercambia `code` (PKCE) o verifica `token_hash` y el formulario usa `updateUser`. Requiere dominio público y redirect permitido en Supabase Auth; sin SMTP propio, la entrega depende del correo de Supabase.
+
+## ADR-047 — Presets de paleta para XV
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Se agregan los presets built-in **XV Rosa** (`xv-rosa`) y **XV Lila** (`xv-lila`) a `palettePresets`, manteniendo intactos los presets existentes. Ambos cumplen contraste AA en textos y se validan en `tests/palette.test.ts`. Como la paleta vive en `template_config.palette` y la plantilla la consume por roles (`--color-sage`, `--color-sand`, etc.), aplican tanto a **Clásica** como a **Moderna** sin cambios de esquema.
+
+## ADR-048 — Plantillas XLSX de importación de invitados
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+Además de la plantilla CSV, se genera una plantilla XLSX con ExcelJS desde `lib/guests/import-template.ts`: hoja **Invitados** (encabezados, ejemplos, anchos, filtro y panel congelado), hoja **Instrucciones** y, para la versión por evento, hojas **Grupos** y **Mesas** con los valores existentes. La ruta `GET /api/events/[eventId]/guests/import-template` exige staff o acceso al evento y devuelve el archivo en streaming. La plantilla estática se regenera con `pnpm templates:generate`. Esto mejora la adopción y reduce errores de importación sin cambiar el parser existente (sigue aceptando los mismos alias de columnas).
+
+## ADR-049 — Rediseño color-block de la plantilla Moderna
+**Fecha:** 2026-12-07 · **Estado:** Aceptada
+La plantilla **Moderna** deja de reutilizar las secciones clásicas tal cual. Se crean secciones propias (`StoryModern`, `VerseModern`, `ItineraryModern`, `DressCodeModern`, `GiftsModern`, `LocationModern`, `FooterModern`, `ModernHeading`) con layout asimétrico, títulos alineados a la izquierda y bloques de color contrastados. Para las secciones interactivas (`Countdown`, `Gallery`, `Rsvp`, `LiveRsvp`) se agrega `variant: "classic" | "modern"` para reutilizar autoplay, lightbox, pases y validaciones, cambiando solo la presentación; el valor por defecto es `classic`, por lo que **Clásica no cambia**. Moderna usa un orden distinto de secciones y un esquema de tonos propio (`modernToneScheme`) que se pasa a `resolveSectionTones`, conservando la alternancia al ocultar secciones.

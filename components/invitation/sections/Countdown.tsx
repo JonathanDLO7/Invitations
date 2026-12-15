@@ -40,13 +40,49 @@ const units = [
   { key: "seconds", label: "Seg" },
 ] as const;
 
-export function Countdown({ targetDate }: { targetDate: string }) {
+export function Countdown({
+  targetDate,
+  variant = "classic",
+}: {
+  targetDate: string;
+  variant?: "classic" | "modern";
+}) {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const targetSeconds = Math.floor(Date.parse(targetDate) / 1000);
   const remaining = now === null ? null : toRemaining(targetSeconds - now);
 
   if (remaining?.finished) {
-    return <p className="mt-10 font-display text-2xl text-ivory">¡Hoy es el gran día!</p>;
+    return (
+      <p
+        className={
+          variant === "modern"
+            ? "font-display text-3xl font-light text-cream"
+            : "mt-10 font-display text-2xl text-ivory"
+        }
+      >
+        ¡Hoy es el gran día!
+      </p>
+    );
+  }
+
+  if (variant === "modern") {
+    return (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        {units.map((unit) => (
+          <div
+            key={unit.key}
+            className="rounded-xl border border-cream/15 bg-cream/5 px-3 py-5 text-center"
+          >
+            <span className="font-display text-4xl font-light tabular-nums text-cream sm:text-5xl">
+              {remaining ? String(remaining[unit.key]).padStart(2, "0") : "--"}
+            </span>
+            <span className="mt-1 block text-[0.55rem] uppercase tracking-[0.25em] text-cream/60">
+              {unit.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (

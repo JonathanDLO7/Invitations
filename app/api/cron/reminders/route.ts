@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { enqueueAllRemindersAndProcess } from "@/lib/notifications/queue";
+import { reportError } from "@/lib/observability/logger";
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
     const result = await enqueueAllRemindersAndProcess();
     return NextResponse.json(result);
   } catch (error) {
+    reportError("cron.reminders", error);
     return NextResponse.json(
       {
         error: error instanceof Error ? error.message : "Error desconocido.",

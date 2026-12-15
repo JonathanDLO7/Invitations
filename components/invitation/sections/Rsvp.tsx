@@ -10,6 +10,7 @@ import {
 } from "@/lib/templates/wedding-classic/section-tones";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "../SectionHeading";
+import { ModernHeading } from "@/lib/templates/event-generic/sections/ModernHeading";
 
 type StoredRsvp = {
   status: Exclude<RsvpStatus, "pending">;
@@ -30,6 +31,7 @@ type RsvpProps = {
   demo?: boolean;
   preview?: boolean;
   tone?: SectionTone;
+  variant?: "classic" | "modern";
 };
 
 const emptySubscribe = () => () => {};
@@ -119,7 +121,9 @@ export function Rsvp({
   demo = false,
   preview = false,
   tone = "soft",
+  variant = "classic",
 }: RsvpProps) {
+  const modern = variant === "modern";
   const storageKey = `invitation:rsvp:${token}`;
   const maxPasses = Math.max(guest.passesGranted, 0);
 
@@ -174,12 +178,31 @@ export function Rsvp({
   return (
     <section
       id="confirmar"
-      className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}
+      className={cn(
+        modern ? "px-6 py-20 sm:py-28" : "px-6 py-24 sm:py-28",
+        modern ? "bg-sage-dark" : sectionToneClass(tone),
+      )}
     >
       <div className="mx-auto max-w-2xl">
-        <SectionHeading eyebrow="RSVP" title="Confirma tu asistencia" description={note} />
+        {modern ? (
+          <ModernHeading
+            eyebrow="RSVP"
+            title="Confirma tu asistencia"
+            description={note}
+            tone="light"
+          />
+        ) : (
+          <SectionHeading eyebrow="RSVP" title="Confirma tu asistencia" description={note} />
+        )}
 
-        <div className="mt-12 rounded-[2rem] border border-gold/30 bg-cream p-7 shadow-[0_30px_80px_-60px_rgba(46,42,37,0.8)] sm:p-10">
+        <div
+          className={cn(
+            "mt-10 border bg-cream p-7 sm:p-10",
+            modern
+              ? "rounded-2xl border-cream/15"
+              : "mt-12 rounded-[2rem] border-gold/30 shadow-[0_30px_80px_-60px_rgba(46,42,37,0.8)]",
+          )}
+        >
           <div className="flex flex-col items-center text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-ivory text-gold">
               <Heart className="h-5 w-5" />
@@ -274,7 +297,10 @@ export function Rsvp({
                     onClick={() => setPasses((value) => Math.max(1, value - 1))}
                     disabled={passes <= 1}
                     aria-label="Quitar un pase"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
+                    className={cn(
+                      "flex h-11 w-11 items-center justify-center border border-gold/40 text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40",
+                      modern ? "rounded-xl" : "rounded-full",
+                    )}
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -288,7 +314,10 @@ export function Rsvp({
                     onClick={() => setPasses((value) => Math.min(maxPasses, value + 1))}
                     disabled={passes >= maxPasses}
                     aria-label="Agregar un pase"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
+                    className={cn(
+                      "flex h-11 w-11 items-center justify-center border border-gold/40 text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40",
+                      modern ? "rounded-xl" : "rounded-full",
+                    )}
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -303,7 +332,10 @@ export function Rsvp({
                   <button
                     type="button"
                     onClick={() => persist("confirmed", passes)}
-                    className="w-full rounded-full bg-sage-dark px-6 py-3.5 text-[0.65rem] font-medium uppercase tracking-[0.28em] text-cream transition hover:bg-ink"
+                    className={cn(
+                      "w-full bg-sage-dark px-6 py-3.5 text-[0.65rem] font-medium uppercase tracking-[0.28em] text-cream transition hover:bg-ink",
+                      modern ? "rounded-xl" : "rounded-full",
+                    )}
                   >
                     Confirmar {passes} {passes === 1 ? "pase" : "pases"}
                   </button>

@@ -16,6 +16,20 @@ export async function requireStaff() {
   return { supabase, user, profile };
 }
 
+export async function requireAdmin() {
+  const { supabase, user, profile } = await getViewer();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (profile?.role !== "admin") {
+    redirect("/admin");
+  }
+
+  return { supabase, user, profile };
+}
+
 export async function requireEventAccess(eventId: string) {
   const { supabase, user, profile } = await getViewer();
 

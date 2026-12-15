@@ -73,14 +73,11 @@ export async function createEventAction(
   }
 
   const slug = await ensureUniqueSlug(supabase, values.host_names);
-  const templateConfig =
-    values.template_key === "wedding-classic"
-      ? createDefaultWeddingConfig(
-          values.host_names,
-          values.ceremony_address ?? "México",
-          values.event_type,
-        )
-      : {};
+  const templateConfig = createDefaultWeddingConfig(
+    values.host_names,
+    values.ceremony_address ?? "México",
+    values.event_type,
+  );
 
   const { data, error } = await supabase
     .from("events")

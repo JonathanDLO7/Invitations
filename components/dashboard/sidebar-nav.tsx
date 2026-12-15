@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, Users } from "lucide-react";
+import { CalendarDays, LayoutDashboard, UserCog, Users } from "lucide-react";
 import { isStaffRole, type AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { NavPending } from "./nav-pending";
@@ -11,6 +11,10 @@ const staffItems = [
   { href: "/admin", label: "Panel", icon: LayoutDashboard, exact: true },
   { href: "/admin/clients", label: "Clientes", icon: Users, exact: false },
   { href: "/admin/events", label: "Eventos", icon: CalendarDays, exact: false },
+];
+
+const adminItems = [
+  { href: "/admin/settings/users", label: "Usuarios", icon: UserCog, exact: false },
 ];
 
 const clientItems = [
@@ -25,7 +29,11 @@ export function SidebarNav({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const items = isStaffRole(role) ? staffItems : clientItems;
+  const items = isStaffRole(role)
+    ? role === "admin"
+      ? [...staffItems, ...adminItems]
+      : staffItems
+    : clientItems;
 
   return (
     <nav className="space-y-1">

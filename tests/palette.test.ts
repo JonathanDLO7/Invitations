@@ -9,6 +9,8 @@ import {
   toneSurfaces,
   verdePalette,
   winePalette,
+  xvLilaPalette,
+  xvRosaPalette,
 } from "@/lib/templates/wedding-classic/palette";
 import { weddingConfigSchema } from "@/lib/templates/wedding-classic/schema";
 
@@ -44,7 +46,15 @@ describe("paleta champagne", () => {
 describe("presets de paleta", () => {
   it("conserva los presets existentes y agrega los nuevos", () => {
     const keys = palettePresets.map((preset) => preset.key);
-    for (const key of ["default", "champagne", "beige", "wine", "verde"]) {
+    for (const key of [
+      "default",
+      "champagne",
+      "beige",
+      "wine",
+      "verde",
+      "xv-rosa",
+      "xv-lila",
+    ]) {
       expect(keys).toContain(key);
     }
   });
@@ -53,6 +63,8 @@ describe("presets de paleta", () => {
     { name: "Beige suave", palette: beigePalette },
     { name: "Wine", palette: winePalette },
     { name: "Verde", palette: verdePalette },
+    { name: "XV Rosa", palette: xvRosaPalette },
+    { name: "XV Lila", palette: xvLilaPalette },
   ])("mantiene contraste AA en $name", ({ palette }) => {
     expect(contrastRatio(palette.accent, palette.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.ink, palette.background)).toBeGreaterThanOrEqual(4.5);

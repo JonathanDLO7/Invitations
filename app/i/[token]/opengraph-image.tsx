@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
+import { headers } from "next/headers";
 import { formatShortDate } from "@/lib/format";
 import { mapInvitationPayload } from "@/lib/guests/invitation";
 import { getEventCopy } from "@/lib/templates/event-copy";
+import { getClientIp, publicRateLimits, rateLimit } from "@/lib/security/rate-limit";
 import { getPublicInvitation } from "./loader";
 
 export const alt = "Invitación";
@@ -24,6 +26,35 @@ export default async function OpengraphImage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
+  const headerList = await headers();
+  const ip = getClientIp(headerList);
+  const limit = await rateLimit({
+    key: `og:${ip}`,
+    ...publicRateLimits.opengraph,
+  });
+
+  if (!limit.success) {
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: fallbackPalette.background,
+            color: fallbackPalette.ink,
+            fontSize: 40,
+          }}
+        >
+          Invitación
+        </div>
+      ),
+      { ...size },
+    );
+  }
+
   const payload = await getPublicInvitation(token);
   const mapped = payload ? mapInvitationPayload(payload) : null;
 

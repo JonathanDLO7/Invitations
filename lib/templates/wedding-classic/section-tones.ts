@@ -50,6 +50,16 @@ const alternativeSectionTones: Record<
   rsvp: ["base", "cream", "tint"],
 };
 
+export type ToneScheme = {
+  preferred: Record<ContentSectionKey, SectionTone>;
+  alternatives: Record<ContentSectionKey, readonly Exclude<SectionTone, "dark">[]>;
+};
+
+export const defaultToneScheme: ToneScheme = {
+  preferred: preferredSectionTones,
+  alternatives: alternativeSectionTones,
+};
+
 const defaultSurfaces = toneSurfaces(defaultPalette);
 
 function isDistinct(
@@ -64,12 +74,13 @@ export function resolveSectionTones(
   visibleKeys: readonly ContentSectionKey[],
   surfaces: ToneSurfaces = defaultSurfaces,
   previousTone: SectionTone = "base",
+  scheme: ToneScheme = defaultToneScheme,
 ): Record<ContentSectionKey, SectionTone> {
-  const tones = { ...preferredSectionTones };
+  const tones = { ...scheme.preferred };
   let previous = previousTone;
 
   for (const key of visibleKeys) {
-    const preferred = preferredSectionTones[key];
+    const preferred = scheme.preferred[key];
 
     if (preferred === "dark") {
       tones[key] = "dark";
@@ -80,7 +91,7 @@ export function resolveSectionTones(
     let tone = preferred;
 
     if (tone === previous || !isDistinct(tone, previous, surfaces)) {
-      const alternative = alternativeSectionTones[key].find(
+      const alternative = scheme.alternatives[key].find(
         (candidate) => candidate !== previous && isDistinct(candidate, previous, surfaces),
       );
       tone = alternative ?? "tint";

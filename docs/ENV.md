@@ -29,8 +29,9 @@ Completar `.env.local` (nunca commitear). Referencia en `.env.example`.
 | `WHATSAPP_ACCESS_TOKEN` | reservado | No se usa con click-to-chat. |
 | `WHATSAPP_VERIFY_TOKEN` | reservado | No se usa con click-to-chat. |
 | `WHATSAPP_APP_SECRET` | reservado | No se usa con click-to-chat. |
-| `UPSTASH_REDIS_REST_URL` | servidor | Rate limiting (opcional fase 7). |
-| `UPSTASH_REDIS_REST_TOKEN` | servidor | Rate limiting (opcional fase 7). |
+| `UPSTASH_REDIS_REST_URL` | servidor | Rate limiting global (opcional; si falta se usa memoria). |
+| `UPSTASH_REDIS_REST_TOKEN` | servidor | Rate limiting global (opcional; si falta se usa memoria). |
+| `SENTRY_DSN` | servidor | Opcional; hook de observabilidad (`setErrorReporter`). |
 
 ## Flujo recomendado (Management API sobre HTTPS)
 
@@ -110,6 +111,21 @@ Si la IP cambia por DHCP, actualizar la variable y reiniciar.
 - Invitado de prueba con correo = cuenta Resend y teléfono = WhatsApp personal.
 - Regenerar el enlace del invitado para que exista `token_encrypted`.
 - Usar envío individual, no “Enviar a todos”.
+
+## Usuarios y recuperación de contraseña
+
+- Los usuarios se crean desde `/admin/settings/users` con contraseña temporal.
+- “¿Olvidé mi contraseña?” envía el correo de recuperación de Supabase.
+- En Supabase → Authentication → URL Configuration agrega como redirect permitido:
+  `${NEXT_PUBLIC_SITE_URL}/auth/callback` (y `/auth/callback?next=/reset-password`).
+- Sin dominio/`NEXT_PUBLIC_SITE_URL` público, el enlace de recuperación no regresará al sitio correcto.
+- El envío del correo depende del SMTP de Supabase; para producción se recomienda configurar SMTP propio.
+
+## Rate limiting
+
+- Sin `UPSTASH_REDIS_REST_URL/TOKEN`, el límite es en memoria por instancia (suficiente para un MVP interno).
+- Con Upstash, el límite es global entre instancias de Vercel.
+- Endpoints protegidos: invitación pública, RSVP, OG image y solicitud de recuperación.
 
 ## Cron
 

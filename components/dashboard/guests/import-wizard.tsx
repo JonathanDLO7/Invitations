@@ -76,13 +76,28 @@ export function ImportWizard({ eventId, basePath }: { eventId: string; basePath:
               Máximo 1,000 filas / 2 MB.
             </p>
           </div>
-          <a
-            href="/templates/invitados.csv"
-            download
-            className="text-xs uppercase tracking-[0.2em] text-sage-dark underline-offset-4 hover:underline"
-          >
-            Descargar plantilla CSV
-          </a>
+          <div className="flex flex-col items-start gap-1.5 text-xs uppercase tracking-[0.2em] text-sage-dark sm:items-end">
+            <a
+              href="/templates/invitados.xlsx"
+              download
+              className="underline-offset-4 hover:underline"
+            >
+              Descargar plantilla Excel
+            </a>
+            <a
+              href="/templates/invitados.csv"
+              download
+              className="underline-offset-4 hover:underline"
+            >
+              Descargar plantilla CSV
+            </a>
+            <a
+              href={`/api/events/${eventId}/guests/import-template`}
+              className="underline-offset-4 hover:underline"
+            >
+              Plantilla de este evento
+            </a>
+          </div>
         </div>
 
         <form action={previewFormAction} encType="multipart/form-data" className="mt-4 space-y-3">

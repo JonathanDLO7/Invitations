@@ -1,7 +1,7 @@
 # Handoff — próxima sesión
 
 > Documento de continuidad. Leer junto con `docs/STATUS.md` y `AGENTS.md`.
-> Última actualización: 2026-11-13 (dashboard limpio, reportes y exportación).
+> Última actualización: 2026-12-07 (Fase 7, usuarios, plantilla Moderna y recuperación de contraseña).
 
 ## Prompt listo para copiar
 
@@ -16,11 +16,13 @@ Antes de tocar código lee, en este orden:
 5. docs/DECISIONS.md
 6. docs/ENV.md
 
-Contexto: herramienta interna de agencia para invitaciones web. Fases 1–4 completas: Supabase cloud, auth/roles, dashboard, clientes/eventos, Storage, plantillas, paletas, sobre animado, invitados/grupos, importación CSV/XLSX, tokens, QR, invitación pública real con RSVP persistente y portal del cliente.
+Contexto: herramienta interna de agencia para invitaciones web. Fases 1–4, 6 y 7 completas: Supabase cloud, auth/roles, dashboard, clientes/eventos, Storage, plantillas (Clásica y Moderna), paletas, sobre animado, invitados/grupos, importación CSV/XLSX, tokens, QR, invitación pública con RSVP persistente, portal del cliente, check-in/reportes, gestión de usuarios/roles y recuperación de contraseña.
 
-Fases 1–4 y 6 completas. Fase 5 en curso: token cifrado para reenviar links, tabla de notificaciones, cola + cron, email con Resend en modo dry-run y WhatsApp click-to-chat. El evento real está activo y tiene 1 invitado (Familia Ortiz); su enlace debe pegarse en el detalle o regenerarse para habilitar email/WhatsApp y recordatorios.
+Fase 5 en dry-run: token cifrado para reenviar links, tabla de notificaciones, cola + cron, email con Resend en modo dry-run y WhatsApp click-to-chat. El evento real está activo y tiene 1 invitado (Familia Ortiz); su enlace debe pegarse en el detalle o regenerarse para habilitar email/WhatsApp y recordatorios.
 
-Siguiente prioritario: QA visual en navegador (desktop/móvil) del rediseño y de la plantilla. Probar en el evento real los 3 estilos de monograma (sobre y pie), el recálculo de tonos al ocultar secciones, el centrado de foto/mesa/ubicación única, la música (subida y URL), la reproducción al abrir el sobre, el rechazo de YouTube, los enlaces de Google Maps y el copy para XV. Después, configurar Resend y Fase 7 (hardening).
+Fase 7 aplicada: migración `phase8_palette_presets` confirmada, rate limiting híbrido (memoria + Upstash opcional), logger sin PII + error boundaries, headers de seguridad, `docs/SECURITY.md`, `docs/QA.md`, script de carga y CI en `.github/workflows/ci.yml`.
+
+Siguiente prioritario: desplegar a Vercel con variables/secretos, configurar dominio + `NEXT_PUBLIC_SITE_URL` + redirect de Supabase Auth, y correr el QA manual de `docs/QA.md` (usuarios, invitación, plantillas, check-in y reportes). Después, habilitar el link de Familia Ortiz y, si se quieren correos reales, configurar Resend.
 
 La plantilla ya es genérica: **Clásica** sirve para bodas, XV, cumpleaños y otros eventos. Las ubicaciones/mapas se editan desde Plantilla y desde Editar evento (misma fuente en `events`). La música vive en `template_config.music` y solo acepta audio directo (MP3/M4A/OGG/WAV o URL https); YouTube se rechaza con aviso. El monograma se elige con `couple.monogramStyle` y se comparte entre el sello del sobre y el pie. Los fondos de sección se calculan con `resolveSectionTones` según lo visible. El sello del sobre usa Pinyon Script.
 
@@ -103,6 +105,15 @@ Reglas clave:
 - Invitados: **Familia Ortiz** (6 pases). No tiene `token_encrypted`; en su detalle puede pegar el link actual para habilitar notificaciones sin invalidarlo, o regenerarlo (invalida el anterior).
 - Preview: `/admin/events/e61f381f-f3ea-40c4-af01-069f4ba8223c/preview`.
 
+## Evento demo XV
+
+- Cliente: **Demo · Familia Valeria**.
+- Evento: **XV Años de Valeria** (`74e0ddf4-cca8-452d-bdac-fcf38130ca8b`), `quince`, `active`.
+- Plantilla: **Moderna** (`event-generic`); paleta **XV Rosa** (`xv-rosa`); slug `xv-valeria-demo-2027`.
+- Fecha: 2027-08-14 19:00 `America/Mexico_City`; deadline 2027-07-31.
+- 3 invitados demo con link y QR: Familia Montemayor (4), Primos Valeria (2), Amiga Sofía (1).
+- Se recrea/actualiza con `pnpm seed:demo-xv` (idempotente). Los QR quedan en `%TEMP%\opencode\demo-xv`.
+
 ## Siguiente
 
 ### Dashboard — QA visual
@@ -141,11 +152,27 @@ Reglas clave:
 - Export CSV/XLSX funcionando desde reportes.
 - QA de check-in/reportes 12/12.
 
-### Fase 7 — hardening
-- Rate limiting en RSVP y endpoints públicos.
-- Monitoreo de errores/logs y revisión final de RLS.
-- Accesibilidad, responsive y cobertura de tests.
-- CI y despliegue a Vercel.
+### Fase 7 — completada
+- Rate limiting híbrido en invitación, RSVP, OG y recuperación de contraseña.
+- Logger sin PII + error boundaries + hook para Sentry; RLS revisado en `docs/SECURITY.md`.
+- Headers de seguridad y CSP Report-Only.
+- CI en `.github/workflows/ci.yml`; QA manual en `docs/QA.md`; carga en `pnpm test:load`.
+- Pendiente fuera de código: deploy en Vercel, dominio, redirect de auth y QA manual.
+
+### Extras 2026-12-07
+- Gestión de usuarios/roles en `/admin/settings/users` (crear, rol, vincular cliente, eliminar con guardas).
+- Segunda plantilla **Moderna** (`event-generic`).
+- “Olvidé mi contraseña”: `/forgot-password`, `/auth/callback`, `/reset-password`.
+- Paletas **XV Rosa** y **XV Lila**.
+- Plantilla de importación Excel estática y por evento (grupos/mesas) + evento XV demo con QR.
+- Rediseño **color-block** de la plantilla Moderna: secciones propias, orden distinto y variantes `modern` en Countdown/Galería/RSVP; Clásica intacta.
+
+### Roadmap acordado (siguiente)
+1. Mesas con capacidad y asignación (`event_tables` + `guests.table_id`).
+2. Email de confirmación al invitado + recordatorios a seleccionados + `.ics`.
+3. Check-in offline (PWA) + dashboard en vivo del día del evento.
+4. Landing pública con placeholders de precios y demo.
+5. Habilitar notificaciones del cliente (RLS + UI) y CSP enforcing.
 
 ## Comandos
 
@@ -158,6 +185,10 @@ pnpm build
 
 pnpm db:push:api   # migraciones por Management API (red sin Postgres)
 pnpm db:types      # tipos de Supabase por Management API
+
+pnpm templates:generate   # regenera public/templates/invitados.xlsx
+pnpm seed:demo-xv         # crea/actualiza el evento XV demo y sus invitados
+pnpm test:load            # prueba de carga (usa TEST_TOKEN)
 ```
 
 ## Notas técnicas / trampas
@@ -179,13 +210,19 @@ pnpm db:types      # tipos de Supabase por Management API
 - Reportes usa `getEventReportForViewer` con `cache()`; la exportación vive en `GET /api/events/[eventId]/reports/export?format=xlsx|csv`.
 - `next.config.ts` usa `experimental.staleTimes` (15 s dinámico). Si se requiere dato inmediato, recargar la página.
 - Los skeletons de evento/reportes están en `loading.tsx`; el feedback de navegación usa `useLinkStatus`.
+- Rate limiting: `lib/security/rate-limit.ts` (memoria + Upstash opcional). No guardes tokens en las claves: usa `hashRateKey`.
+- Observabilidad: `reportError` en `lib/observability/logger.ts` sanea PII; conecta Sentry con `setErrorReporter`.
+- Usuarios: `/admin/settings/users` usa `requireAdmin()`, contraseña temporal y reglas en `lib/users/rules.ts`.
+- Plantillas: `getInvitationComponent(template_key)`; claves `wedding-classic` (Clásica) y `event-generic` (Moderna).
+- Recuperación: `/forgot-password` → `/auth/callback` → `/reset-password`; requiere redirect permitido en Supabase Auth.
+- CI: `.github/workflows/ci.yml` corre install, lint, typecheck, test y build en GitHub Actions (gratis en repo público).
 
 ## QA de la última sesión
 
-- 64 tests unitarios (16 archivos), incluyendo monograma, tonos de sección, YouTube y exportación XLSX/CSV.
-- `pnpm lint`, `pnpm typecheck` y `pnpm build` en verde.
-- `pnpm test` pasó en esta sesión (16 archivos, 64 tests). Si falla el binding nativo de rolldown, correr en CI u otra máquina.
-- QA visual pendiente en navegador: dashboard limpio, reportes, exportación XLSX/CSV, monogramas, tonos al ocultar secciones, centrado y música.
+- 97 tests unitarios (20 archivos), incluyendo rate limiting, reglas de usuarios, plantillas, importación XLSX, exportación y emails.
+- `pnpm lint`, `pnpm typecheck` y `pnpm build` en verde (verificar al cerrar la sesión).
+- Migración `phase8_palette_presets` confirmada y tipos regenerados.
+- QA manual pendiente en navegador (ver `docs/QA.md`): usuarios, invitación, plantillas Clásica/Moderna, check-in y reportes.
 
 ## No hacer
 

@@ -85,7 +85,7 @@ export async function createPalettePresetAction(
 
   const { error } = await supabase.from("palette_presets").insert({
     name: parsedName.data,
-    palette: parsedPalette.data as Json,
+    palette: parsedPalette.data as unknown as NonNullable<Json>,
     created_by: user.id,
   });
 

@@ -7,7 +7,7 @@ import {
   parseWeddingConfig,
   toInvitationEvent,
 } from "@/lib/events/mapper";
-import { WeddingInvitation } from "@/lib/templates/wedding-classic/Invitation";
+import { TemplateInvitation } from "@/lib/templates/renderer";
 
 const previewGuest = {
   id: "preview-guest",
@@ -60,7 +60,8 @@ export default async function ClientEventPreviewPage({
         </div>
       ) : null}
 
-      <WeddingInvitation
+      <TemplateInvitation
+        templateKey={event.template_key}
         event={toInvitationEvent(event)}
         guest={previewGuest}
         config={config}

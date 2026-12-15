@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -75,6 +76,15 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           className="mt-2 w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
           placeholder="••••••••"
         />
+      </div>
+
+      <div className="text-right">
+        <Link
+          href="/forgot-password"
+          className="text-xs font-medium text-sage transition hover:text-ink"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
       </div>
 
       {error ? (

@@ -33,6 +33,9 @@ pnpm build               # build de producción
 pnpm lint                # ESLint
 pnpm typecheck           # tsc --noEmit
 pnpm test                # Vitest
+pnpm templates:generate  # regenera public/templates/invitados.xlsx
+pnpm seed:demo-xv        # evento XV demo (idempotente)
+pnpm test:load           # carga manual (usa TEST_TOKEN)
 pnpm test:e2e            # Playwright
 supabase start           # Supabase local (requiere Docker; no usado por ahora)
 pnpm db:push             # aplicar migraciones por CLI (requiere red Postgres)
@@ -72,17 +75,24 @@ app/(auth)/login                    autenticación
 app/(dashboard)/admin/...           panel de agencia (clientes, eventos, invitados, check-in, reportes)
 app/(dashboard)/cliente/...         panel del cliente (sus eventos, invitados y reportes)
 app/(preview)/.../preview           preview a pantalla completa
+app/forgot-password                 solicitud de recuperación de contraseña
+app/reset-password                  nueva contraseña (tras callback)
+app/auth/callback                   intercambio de código/token de Supabase
 app/api/webhooks/whatsapp           webhook Meta (reservado; no usado con click-to-chat)
 app/api/webhooks/resend             eventos de email (opcional)
 app/api/cron/reminders              recordatorios programados
 lib/supabase/{client,server,admin}.ts
 lib/templates/<key>/                registro + schema zod + componente + defaults + paleta
 lib/templates/event-copy.ts         textos por tipo de evento (boda, XV, cumpleaños, etc.)
+lib/templates/event-generic/        plantilla Moderna (comparte schema con Clásica)
 lib/validation/                     schemas zod de formularios
 lib/events/                         fechas/timezone, slug, mapper y acceso de clientes
 lib/guests/                         tokens, cifrado, reglas, QR, import e invitación pública
 lib/checkin/                        check-in, agregados y exportación de reportes
 lib/notifications/                  email, plantillas, WhatsApp, cola y acciones
+lib/security/                       rate limiting (memoria + Upstash opcional)
+lib/observability/                  logger sin PII + hook para Sentry
+lib/users/                          acciones y reglas de usuarios/roles
 lib/storage/                        subida/borrado de imágenes y audio en Storage
 components/{ui,invitation,dashboard}
 components/dashboard/notifications/ envío, recordatorios y cola
@@ -92,7 +102,8 @@ components/dashboard/events/event-locations-form.tsx  ubicaciones y Google Maps
 components/invitation/envelope-intro.tsx  sobre animado de apertura
 components/invitation/MusicPlayer.tsx     música de fondo y control flotante
 public/templates/                   plantilla CSV de invitados
-scripts/                            db:push:api y db:types (Management API)
+scripts/                            db:push:api, db:types, load-test, templates, seed-demo-xv
+.github/workflows/ci.yml            CI (lint, typecheck, test, build)
 vercel.json                         cron de recordatorios
 tests/                              Vitest
 supabase/migrations/

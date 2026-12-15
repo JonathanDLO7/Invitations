@@ -1,10 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { formToObject } from "@/lib/validation/common";
 import { rsvpFormSchema } from "@/lib/validation/guest";
+import {
+  getClientIp,
+  hashRateKey,
+  publicRateLimits,
+  rateLimit,
+} from "@/lib/security/rate-limit";
 import type { LiveRsvpState } from "@/lib/guests/rsvp-state";
 
 const responseSchema = z.object({
@@ -37,6 +44,25 @@ export async function submitRsvpAction(
   const parsed = rsvpFormSchema.safeParse(formToObject(formData));
   if (!parsed.success) {
     return { ok: false, message: "Revisa los datos e intenta de nuevo." };
+  }
+
+  const headerList = await headers();
+  const ip = getClientIp(headerList);
+  const ipLimit = await rateLimit({
+    key: `rsvp-ip:${ip}`,
+    ...publicRateLimits.rsvp,
+  });
+  const tokenLimit = await rateLimit({
+    key: `rsvp-token:${hashRateKey(token)}`,
+    limit: publicRateLimits.rsvp.limit * 2,
+    windowMs: publicRateLimits.rsvp.windowMs,
+  });
+
+  if (!ipLimit.success || !tokenLimit.success) {
+    return {
+      ok: false,
+      message: "Demasiados intentos. Espera un momento e intenta de nuevo.",
+    };
   }
 
   const supabase = await createClient();

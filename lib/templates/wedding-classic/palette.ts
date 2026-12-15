@@ -72,12 +72,36 @@ export const verdePalette: Palette = {
   muted: "#656b5b",
 };
 
+export const xvRosaPalette: Palette = {
+  background: "#fdf1f3",
+  cream: "#fffafb",
+  soft: "#f6dde3",
+  accent: "#a63f5a",
+  accentDark: "#5c1f2e",
+  gold: "#c79a4b",
+  ink: "#3a2229",
+  muted: "#7a5c64",
+};
+
+export const xvLilaPalette: Palette = {
+  background: "#f6f1fb",
+  cream: "#fdfbff",
+  soft: "#e7ddf3",
+  accent: "#6b4a9c",
+  accentDark: "#3d2a5c",
+  gold: "#c9a24b",
+  ink: "#2f2438",
+  muted: "#6a5b78",
+};
+
 export const palettePresets = [
   { key: "default", name: "Actual", palette: defaultPalette },
   { key: "champagne", name: "Champagne", palette: champagnePalette },
   { key: "beige", name: "Beige suave", palette: beigePalette },
   { key: "wine", name: "Wine", palette: winePalette },
   { key: "verde", name: "Verde", palette: verdePalette },
+  { key: "xv-rosa", name: "XV Rosa", palette: xvRosaPalette },
+  { key: "xv-lila", name: "XV Lila", palette: xvLilaPalette },
 ] as const;
 
 export const paletteRoles = [

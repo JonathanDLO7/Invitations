@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isStaffRole } from "@/lib/auth/roles";
+import { reportError } from "@/lib/observability/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,7 @@ export async function GET(
     .limit(12);
 
   if (error) {
+    reportError("guests.search", error, { eventId });
     return NextResponse.json({ results: [] }, { status: 500 });
   }
 

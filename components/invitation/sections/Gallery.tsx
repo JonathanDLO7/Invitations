@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { SectionHeading } from "../SectionHeading";
+import { ModernHeading } from "@/lib/templates/event-generic/sections/ModernHeading";
 
 type GalleryImage = { src: string; alt: string };
 
@@ -23,6 +24,7 @@ type GalleryProps = {
   images: GalleryImage[];
   tone?: SectionTone;
   layout?: GalleryLayout;
+  variant?: "classic" | "modern";
 };
 
 function wrapIndex(index: number, length: number) {
@@ -40,7 +42,13 @@ const subscribeReducedMotion = (callback: () => void) => {
 const getReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
 const getServerReducedMotion = () => false;
 
-export function Gallery({ images, tone = "cream", layout = "carousel" }: GalleryProps) {
+export function Gallery({
+  images,
+  tone = "cream",
+  layout = "carousel",
+  variant = "classic",
+}: GalleryProps) {
+  const modern = variant === "modern";
   const [index, setIndex] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
@@ -136,9 +144,16 @@ export function Gallery({ images, tone = "cream", layout = "carousel" }: Gallery
   }
 
   return (
-    <section id="galeria" className={cn("px-6 py-24 sm:py-28", sectionToneClass(tone))}>
-      <div className="mx-auto max-w-5xl">
-        <SectionHeading eyebrow="Momentos" title="Nuestra galería" />
+    <section
+      id="galeria"
+      className={cn(modern ? "px-6 py-20 sm:py-28" : "px-6 py-24 sm:py-28", sectionToneClass(tone))}
+    >
+      <div className={cn("mx-auto", modern ? "max-w-6xl" : "max-w-5xl")}>
+        {modern ? (
+          <ModernHeading eyebrow="Momentos" title="Nuestra galería" />
+        ) : (
+          <SectionHeading eyebrow="Momentos" title="Nuestra galería" />
+        )}
 
         {layout === "carousel" ? (
           <div
@@ -163,7 +178,8 @@ export function Gallery({ images, tone = "cream", layout = "carousel" }: Gallery
                       onClick={() => openModal(imageIndex)}
                       aria-label={`Ampliar ${image.alt}`}
                       className={cn(
-                        "group relative aspect-[3/4] overflow-hidden rounded-t-[999px] bg-sand",
+                        "group relative overflow-hidden bg-sand",
+                        modern ? "aspect-[4/5] rounded-xl" : "aspect-[3/4] rounded-t-[999px]",
                         images.length === 1 && "w-full max-w-sm sm:max-w-md",
                         slot === 1 && "hidden sm:block",
                         slot === 2 && "hidden md:block",
@@ -243,7 +259,7 @@ export function Gallery({ images, tone = "cream", layout = "carousel" }: Gallery
         ) : (
           <div
             className={cn(
-              "mt-14 grid gap-4",
+              modern ? "mt-10 grid gap-4" : "mt-14 grid gap-4",
               isSingle
                 ? "grid-cols-1 justify-items-center"
                 : "sm:grid-cols-2 md:grid-cols-3",
@@ -255,12 +271,20 @@ export function Gallery({ images, tone = "cream", layout = "carousel" }: Gallery
                 type="button"
                 onClick={() => openModal(imageIndex)}
                 aria-label={`Ampliar ${image.alt}`}
-                className={cn(
-                  "group relative aspect-[3/4] overflow-hidden rounded-t-[999px] bg-sand",
-                  isSingle && "w-full max-w-sm sm:max-w-md",
-                  imageIndex === 1 && "md:mt-14",
-                  imageIndex === 2 && "md:mt-6",
-                )}
+                className={
+                  modern
+                    ? cn(
+                        "group relative overflow-hidden rounded-xl bg-sand",
+                        isSingle ? "aspect-[4/3] w-full max-w-xl" : "aspect-square",
+                        imageIndex === 0 && !isSingle && "md:col-span-2 md:aspect-[16/10]",
+                      )
+                    : cn(
+                        "group relative aspect-[3/4] overflow-hidden rounded-t-[999px] bg-sand",
+                        isSingle && "w-full max-w-sm sm:max-w-md",
+                        imageIndex === 1 && "md:mt-14",
+                        imageIndex === 2 && "md:mt-6",
+                      )
+                }
               >
                 <Image
                   src={image.src}
